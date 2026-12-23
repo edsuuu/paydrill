@@ -1,0 +1,85 @@
+# paydrill: decisões
+
+Registro do que foi decidido sem aprovação humana, com o que foi executado para sustentar. As decisões de arquitetura, com alternativa e motivo, estão na tabela "Decisões" de `docs/arquitetura.md`.
+
+## 23/12/2026, planejamento
+
+### Protótipos descartáveis (rodados e apagados)
+
+Feitos em pasta temporária própria, nas portas 4490 e 4491, e removidos no fim.
+
+1. **TypeScript sem build no Node.** `node --test "test/**/*.test.ts"` no Node 24.15 rodou um teste `.ts` importando `../src/kernel.ts` sem transpilar. `tsc` 7.1.2 com `rewriteRelativeImportExtensions`, `erasableSyntaxOnly` e `declaration` gerou `dist/kernel.js` e `dist/kernel.d.ts`; a checagem de `src` e `test` saiu com 0. `node --test test/` (pasta em vez de padrão) não achou os testes: usar sempre o padrão entre aspas.
+2. **Núcleo síncrono dá idempotência e repetição.** Servidor `node:http` com um núcleo de uma função síncrona e diário: 120 pedidos simultâneos com 40 chaves de idempotência criaram 40 cobranças, todas as respostas da mesma chave trouxeram o mesmo identificador, e reaplicar o diário com a mesma semente deu o mesmo SHA-256; com outra semente, hash diferente. Resultado: `pass 1, fail 0`.
+3. **Teto de conexões simultâneas.** Com 300 pedidos de uma vez, `fetch` falhou com `ECONNRESET` na conexão: `kern.ipc.somaxconn` é 128 nesta máquina. Por isso o ataque limita `parallel` a 64 e os testes ficam abaixo disso.
+4. **O ataque encontra a corrida em app PHP com processos de verdade.** Vítima em PHP puro com SQLite (confere se viu o evento, depois credita e marca), servida por `php -S`, atacada com 8 avisos iguais de uma vez, 30 rodadas:
+
+   | Vítima | Rodadas com crédito em dobro |
+   |---|---|
+   | 4 processos, sem intervalo entre conferir e gravar | 3 de 30 |
+   | 4 processos, 2 ms entre conferir e gravar | 11 de 30 |
+   | 8 processos, 2 ms | 17 de 30 |
+   | 4 processos, corrigida (índice único na transação) | 0 de 30 |
+   | 1 processo, com o defeito | 0 de 30 |
+
+   Conclusões que entraram no plano: 30 rodadas por padrão; o resultado nunca diz "seguro"; app de um processo passa em qualquer ataque, então o paralelismo é medido e, sem ele, o resultado é "inconclusivo".
+5. **Duas armadilhas vistas no protótipo.** Com o cursor da consulta aberto, o SQLite recusou a segunda escrita e escondeu a corrida (0 de 30 até fechar o cursor): a loja de exemplo precisa fechar o cursor para o defeito ser de verdade. E matar só o pai do `php -S` com `PHP_CLI_SERVER_WORKERS` deixou quatro filhos escutando na porta: os scripts matam os filhos antes.
+
+### Versões conferidas nos registros
+
+npm: `typescript` 7.1.2, `@types/node` 24.19.5, `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1, `qrcode-generator` 2.0.4 (MIT, sem dependências), `jsqr` 1.4.0, `@fontsource/departure-mono` 5.2.2 (OFL-1.1, traz o WOFF2 latino e a licença), `lucide-static` 1.96.0 (ISC). Packagist: `laravel/framework` 13.49.0 (PHP ^8.3), `orchestra/testbench` 11.5.1 (Laravel ^13.35), `phpunit/phpunit` 12.5.50 e 13.5.5. Node: 24.24.0 e 26.15.1 são as linhas com suporte longo; a máquina tem 24.15.0. Ações: `checkout` v7.0.1, `setup-node` v7.2.0, `setup-php` 2.41.0, `upload-pages-artifact` v5.0.1, `deploy-pages` v5.0.1. Na máquina: PHP 8.4.20 com `curl`, `pdo_sqlite` e `pcntl`; Composer 2.9.7; Chrome instalado; `ffmpeg` em `/opt/homebrew/bin`.
+
+Os nomes `paydrill` no npm e `paydrill/paydrill` no Packagist respondiam 404 (livres). Não foram reservados.
+
+### Escolhas de produto
+
+- **A v1 não imita provedor real.** O pedido proíbe copiar marca e documentação; a API é própria e as bibliotecas falam com ela.
+- **Sem exemplo de app Laravel completo.** A integração Laravel é provada pelo Testbench e a corrida em PHP pela `loja-php` em PHP puro. Um app Laravel inteiro de exemplo dobraria a T5 sem provar nada novo.
+- **Só Laravel 13.** É o que dá para testar aqui. Laravel 12 pediria outro Testbench e não seria testado.
+- **Git:** o planejamento não criou repositório; a T1 cria `main` e o primeiro commit com `docs/`.
+- **Commits:** uma linha, `tipo: descrição`, sem coautor, conforme as regras do programa.
+
+### Não testado no planejamento
+
+- ~~Instalação do pacote por `git+file://`~~ Testada na revisão do plano (ver abaixo); a prova completa, com o pacote de verdade, é da T4.
+- `recordVideo` do Playwright com `channel: 'chrome'` neste projeto (outros projetos do programa usam; fica na T9).
+- Se a Departure Mono tem todos os acentos do português (teste `font_has_portuguese_glyphs` na T7; se faltar, a T7 troca a fonte e registra aqui).
+
+## 23/12/2026, revisão do plano reprovado
+
+O plano voltou com 14 pontos, 4 deles bloqueando, todos no modo ataque. Cada um foi conferido contra os três documentos. **Os 14 procedem; nenhum foi rejeitado por inteiro.** Em 5 a correção adotada difere da sugerida, e o motivo está na coluna "Ajuste".
+
+| # | Ponto | Veredito | Onde foi corrigido | Ajuste em relação à correção sugerida |
+|---|---|---|---|---|
+| 1 | Identificadores e `{{run}}` só da semente; o banco do app sobrevive ao simulador | procede | arquitetura "Subida" e "Conferência antes de começar"; objetivo 1, 18, 20; T1, T6, T8 | A conferência sugerida (referência nova e sonda em 0/0) não pega o app que gera referência nova e guarda `evt_...` velho. Entrou um terceiro passo: um aviso entregue sozinho precisa ser creditado antes de qualquer rajada |
+| 2 | Sonda lida cedo demais; app que credita em job | procede | arquitetura "Leitura da sonda" e "Veredito"; objetivo 18 a 20; T4 (`CREDITO=adiado`), T6 | nenhum |
+| 3a | `estorno-duplo` acusa app que aceita vários parciais | procede | arquitetura "Contrato com o app"; T4, T6 | A mesma regra passou a valer para `cobranca-dupla`: sem `{{run}}` no checkout, fica "não configurado" |
+| 3b | `refund.succeeded` nunca era solto | procede | arquitetura "Ataques" (lista e ordem por ataque); T6 | Entrou também o reenvio único do aviso respondido fora de 2xx, para não acusar o app que recusa o estorno até o pagamento chegar |
+| 4 | Sem cabeçalhos nem autenticação na configuração | procede | arquitetura "Configuração" e "Segurança"; objetivo 19 e "Fora da v1"; T5, T6, T7 | nenhum |
+| 5 | Guarda de `Origin` e `Content-Type` só nas rotas da T3 | procede | arquitetura "Segurança"; objetivo 2; T1 (`guard.test.ts`), T2, T3, T6 | nenhum |
+| 6 | T3 precisava de gancho no núcleo e de opções em arquivos que não são dela | procede | arquitetura "Subida" e "Módulos e comandos"; T1, T3 | Das duas saídas sugeridas ficou a primeira (gancho e opções na T1). Dar `simulator.ts` e `Server.ts` à T3 poria duas tarefas paralelas no mesmo arquivo |
+| 7 | Envio simultâneo troca a ordem; `arrival_order` sem definição | procede | arquitetura "Perfil de entrega" e "Direção visual"; objetivo 15; T1, T3, T7 | O campo passou a se chamar `delivery_order` e é a ordem de envio. A ordem de resposta não serve: entre cópias paralelas ela é do app e não entraria no hash. Na tela, "chegou" virou "entregue" |
+| 8 | Diário cortado impede a subida; entrega `sent` para sempre | procede | arquitetura "Diário e hash" e "Falhas"; objetivo 17; T1 | nenhum |
+| 9 | Sonda sem autenticação | procede | arquitetura "Contrato com o app", "Bibliotecas", "Segurança"; objetivo 22; T4, T5, T6 | nenhum |
+| 10 | Ataque não para se o app aponta para outro provedor | procede | arquitetura "Conferência antes de começar", passo 2; objetivo 20; T6 | nenhum |
+| 11 | Instalação pelo Git sem `dist/` | procede | objetivo 21; T1 (`prepare`), T4, T6 | nenhum |
+| 12 | Sublinhado no campo de referência do copia e cola | procede | arquitetura "Copia e cola"; objetivo 6; T2 | Não há corte em 25 caracteres: o identificador sem o sublinhado já cabe, e cortar poderia repetir referência. O teste confere a expressão |
+| 13 | `php artisan serve` padrão sempre inconclusivo | procede | arquitetura, passo 4 da conferência; T5 (`prova-serve-laravel.sh`), T6 | O comando sugerido não foi testado no planejamento (não há app Laravel nesta máquina). A T5 testa pelo `testbench serve` e documenta o que passar |
+
+### O que foi executado nesta revisão
+
+- **Instalação pelo Git com `prepare`.** Pacote de brinquedo em pasta temporária, com `dist/` no `.gitignore`, `bin` que importa de `dist/` e `prepare` rodando o build; npm 11.12.1, Node 24.15.0. `npm install git+file://...` num projeto vazio trouxe `dist/` e o `bin` rodou. Tirando o `prepare`, a mesma instalação veio só com `bin/` e `package.json` e o `bin` quebrou com `ERR_MODULE_NOT_FOUND`. O ponto 11 procede e a correção funciona. Pasta apagada.
+
+### Escolhas feitas na revisão
+
+- **Identificadores continuam saindo só da semente.** Alternativa: sal de sessão nos identificadores, que acabaria com a colisão depois de reiniciar. Rejeitada porque o dono pediu repetição exata por semente, e com sal duas subidas com `--seed 42` dariam fitas diferentes. Em troca: a semente é sorteada por padrão, o README manda zerar o banco do app para repetir, e a conferência do ataque acusa quando não foi zerado.
+- **`saldo_errado` ficou mais estreito.** Só é achado quando o app creditou o pagamento, respondeu 2xx a tudo e o saldo ficou parado no valor errado. Se nada foi creditado, é inconclusivo. Antes, sonda em zero virava acusação.
+- **Com achado e rodada inconclusiva na mesma execução, o código é 1.** O achado é evidência; o relatório lista as rodadas que não assentaram.
+- **Um segredo de aviso por sessão**, igual para todos os endpoints. A sonda precisava de um segredo que o app já tem, e um por endpoint não acrescentava nada à v1.
+- **Variações de app para testar o ataque ficam em `test/attack/VictimApp.ts`**, não nas lojas de exemplo. A revisão pedia lojas com vários parciais, com `Authorization` e que escutam só `refund.succeeded`. Na `loja-ts` entraram o crédito adiado (pedido explícito, e é o caso real do Laravel) e o estorno com `request_id`; o resto como modo da loja a deixaria ilegível para quem a lê como exemplo.
+- **T6 subiu para effort `xhigh`.** Os quatro pontos que bloqueavam estão nela.
+- **A prova da T6 ficou longa** (perto de 15 minutos), porque cada rodada espera 250 ms para assentar. Aceito: é o preço de não dizer "nenhuma duplicidade" cedo demais.
+
+### Não testado na revisão
+
+- `PHP_CLI_SERVER_WORKERS=8 php artisan serve --no-reload` (T5).
+- Assinatura de pedido `GET` da sonda nas duas bibliotecas (T4 e T5; usa a mesma `Signature` dos avisos, com o caminho e a query no lugar do corpo).
