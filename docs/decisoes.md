@@ -83,3 +83,21 @@ O plano voltou com 14 pontos, 4 deles bloqueando, todos no modo ataque. Cada um 
 
 - `PHP_CLI_SERVER_WORKERS=8 php artisan serve --no-reload` (T5).
 - Assinatura de pedido `GET` da sonda nas duas bibliotecas (T4 e T5; usa a mesma `Signature` dos avisos, com o caminho e a query no lugar do corpo).
+
+## 25/12/2026, divisão em etapas para a construção
+
+Nada além de `docs/` existe ainda: as nove tarefas do plano estão por fazer. Foram agrupadas em cinco etapas, na ordem do plano: T1; T2 e T3; T4 e T5; T6 e T7; T8 e T9. O conteúdo de cada tarefa não mudou. O que muda em relação ao texto do plano, por regra do programa posterior a ele:
+
+| Assunto | Plano | Passa a valer | Motivo |
+|---|---|---|---|
+| Branch | `git init -b main`, sem `push` | A branch `work/build`, que já existe com `docs/`. Só ela é enviada, sem force; `main` não é tocada | Regra do programa. O repositório remoto já existe e é privado |
+| Fila da máquina | `vez pesado 3` | `vez pesado 1` | Máquina sem ventoinha, vários times ao mesmo tempo |
+| Teste de tela | Playwright local com `channel: 'chrome'` por `vez tela 1` | Nenhum navegador nesta máquina. Um workflow da branch (`.github/workflows/telas.yml`) roda Playwright em Chromium, Firefox e WebKit, de 320 a 1920 px, e guarda as fotos como artefato; quem implementa baixa e olha | O navegador local já travou a máquina duas vezes. Alternativa rejeitada: adiar a prova de tela para depois da publicação, porque a tela ficaria sem ser vista |
+| Larguras | 375, 768, 1440 | 320, 375, 768, 1024, 1440, 1920 | Regra do programa. As três do plano continuam sendo as que vão para `docs/evidencias/design/` |
+| Prints e vídeo (T9) | `gravar-midia.mjs` local | O mesmo script, rodado no workflow (Chromium, `recordVideo`, `ffmpeg` do runner); os arquivos voltam pelo artefato e são gravados em `site/midia/` | Mesma razão |
+| Desenho | "Direção visual" e tokens de `docs/arquitetura.md` | A ficha do `paydrill` em `DESIGN.md` do programa (24/12, posterior ao plano e declarada acima dele): balcão preto por padrão e tema claro por `prefers-color-scheme`, fita de 320 px no centro, trilho da ordem à esquerda, resposta do app à direita, teclas 1 a 5 no alto, Pixelify Sans no visor e no título, Departure Mono na fita, cores da ficha | A ficha é do dono e é mais nova. Da arquitetura continuam os carimbos, as duas leituras, a segunda via, os estados e o teste de contraste, que passa a ler os valores da ficha |
+| Tema | Alternável fora da v1 | Continua sem botão de troca; os dois temas existem e seguem o sistema | A ficha exige os dois; o botão continua fora |
+| Nome antigo | `PaytwiceClient`, `PaytwiceServiceProvider` | `PaydrillClient`, `PaydrillServiceProvider` | Sobra da troca de nome do projeto |
+| CI | "Só roda depois da publicação" | O workflow de telas já roda na branch. `ci.yml` e `pages.yml` são escritos, mas Pages e publicação continuam com o dono | O remoto privado já aceita Actions; os minutos são limitados, então as mudanças de tela vão juntas |
+
+Não testado neste planejamento: se o Actions está ligado no repositório remoto e quantos minutos restam. A primeira etapa com tela (T7) descobre no primeiro envio; se não rodar, a prova de tela fica escrita como não executada.
