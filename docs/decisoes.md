@@ -193,6 +193,7 @@ Não testado neste planejamento: se o Actions está ligado no repositório remot
 | Simulador fora do ar sai com 64; simulador que morre no meio, ou outro ataque rodando, com 2 | 1 para qualquer erro | O código 1 é só achado |
 | Sonda que não atende `?hold` é inconclusiva | Pular a medida | Sem medir o paralelismo, "nenhuma duplicidade" não vale nada |
 | Paralelismo é o melhor de 3 medidas; abaixo de 1,5 é "um por vez" | Uma medida | Máquina ocupada daria falso inconclusivo |
+| As sondas do paralelismo saem com 5 ms entre elas | Todas no mesmo instante; ou mais tentativas | Medido em `php -S` com 8 processos: juntas, 66 de 100 medidas pareciam "um por vez", porque o processo que acorda primeiro aceita quase todas as conexões, e a prova deu um inconclusivo falso. Com respiro de 2, 5 e 10 ms, nenhuma em 300. Um app de um processo só continua somando `parallel × 100` ms. As rajadas do ataque seguem juntas |
 | Rodada que não assentou continua inconclusiva mesmo se a leitura final bater | Perdoar | O app passou de `wait_ms`: quem lê precisa saber |
 | `reset` e o encerramento abortam o ataque; diário retomado com aviso retido solta o que ficou | Deixar retido | A sessão retomada nunca mais entregaria aviso |
 | `AttackResult.reason` | Só o estado | "Não configurado" precisa dizer o que falta |

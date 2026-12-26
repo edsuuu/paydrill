@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import type { AttackReport, PreflightStep, SimEvent } from '../contract.ts';
 import { AttackOracle } from './AttackOracle.ts';
 import type { AttackStage, Order } from './AttackStage.ts';
@@ -5,6 +6,7 @@ import { Inconclusive } from './Inconclusive.ts';
 
 const HOLD_MS = 100;
 const MEASURES = 3;
+const GAP_MS = 5;
 const SERIAL_BELOW = 1.5;
 const HOW_TO_PARALLEL =
   'Suba com vários processos: PHP_CLI_SERVER_WORKERS=8 php -S 127.0.0.1:8000 ou, em Laravel, PHP_CLI_SERVER_WORKERS=8 php artisan serve --no-reload';
@@ -86,12 +88,18 @@ export class Preflight {
     return `um aviso só foi creditado em cerca de ${this.measures.credit_ms} ms`;
   }
 
+  /** As sondas saem com um respiro entre elas: juntas, um processo só do `php -S` aceita quase todas e parece que não há outros. */
   private async checkParallelism(): Promise<string> {
     const { parallel } = this.stage.settings;
     let fastest = Infinity;
     for (let measure = 0; measure < MEASURES && parallel * HOLD_MS < fastest * SERIAL_BELOW; measure += 1) {
       const startedAt = performance.now();
-      await Promise.all(Array.from({ length: parallel }, () => this.stage.app.hold(this.run, HOLD_MS)));
+      await Promise.all(
+        Array.from({ length: parallel }, async (_, position) => {
+          await sleep(position * GAP_MS);
+          return this.stage.app.hold(this.run, HOLD_MS);
+        }),
+      );
       fastest = Math.min(fastest, performance.now() - startedAt);
     }
     const parallelism = Math.min(parallel, (parallel * HOLD_MS) / fastest);
