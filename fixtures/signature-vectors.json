@@ -1,0 +1,92 @@
+[
+  {
+    "name": "aviso verdadeiro",
+    "secret": "whsec_sim_00000000000000000000000000000000",
+    "timestamp": 1769860800,
+    "body": "{\"id\":\"evt_1vetorassin\",\"type\":\"charge.paid\",\"sequence\":2,\"created_at\":\"2026-01-31T12:00:00.000Z\",\"simulation\":true,\"data\":{\"object\":{\"id\":\"ch_1vetorassin\",\"reference\":\"pedido-ação-123\",\"amount\":1990}}}",
+    "signature": "v1=801515c451291cb30ea60351dbbdb6d622a1aa0a8cd3b9442bcd1ed759ec0e57",
+    "now": 1769860810,
+    "error": null
+  },
+  {
+    "name": "no limite da tolerância",
+    "secret": "whsec_sim_00000000000000000000000000000000",
+    "timestamp": 1769860800,
+    "body": "{\"id\":\"evt_1vetorassin\",\"type\":\"charge.paid\",\"sequence\":2,\"created_at\":\"2026-01-31T12:00:00.000Z\",\"simulation\":true,\"data\":{\"object\":{\"id\":\"ch_1vetorassin\",\"reference\":\"pedido-ação-123\",\"amount\":1990}}}",
+    "signature": "v1=801515c451291cb30ea60351dbbdb6d622a1aa0a8cd3b9442bcd1ed759ec0e57",
+    "now": 1769861100,
+    "error": null
+  },
+  {
+    "name": "horário velho",
+    "secret": "whsec_sim_00000000000000000000000000000000",
+    "timestamp": 1769860800,
+    "body": "{\"id\":\"evt_1vetorassin\",\"type\":\"charge.paid\",\"sequence\":2,\"created_at\":\"2026-01-31T12:00:00.000Z\",\"simulation\":true,\"data\":{\"object\":{\"id\":\"ch_1vetorassin\",\"reference\":\"pedido-ação-123\",\"amount\":1990}}}",
+    "signature": "v1=801515c451291cb30ea60351dbbdb6d622a1aa0a8cd3b9442bcd1ed759ec0e57",
+    "now": 1769861101,
+    "error": "outside_tolerance"
+  },
+  {
+    "name": "horário no futuro",
+    "secret": "whsec_sim_00000000000000000000000000000000",
+    "timestamp": 1769860800,
+    "body": "{\"id\":\"evt_1vetorassin\",\"type\":\"charge.paid\",\"sequence\":2,\"created_at\":\"2026-01-31T12:00:00.000Z\",\"simulation\":true,\"data\":{\"object\":{\"id\":\"ch_1vetorassin\",\"reference\":\"pedido-ação-123\",\"amount\":1990}}}",
+    "signature": "v1=801515c451291cb30ea60351dbbdb6d622a1aa0a8cd3b9442bcd1ed759ec0e57",
+    "now": 1769860499,
+    "error": "outside_tolerance"
+  },
+  {
+    "name": "corpo alterado",
+    "secret": "whsec_sim_00000000000000000000000000000000",
+    "timestamp": 1769860800,
+    "body": "{\"id\":\"evt_1vetorassin\",\"type\":\"charge.paid\",\"sequence\":2,\"created_at\":\"2026-01-31T12:00:00.000Z\",\"simulation\":true,\"data\":{\"object\":{\"id\":\"ch_1vetorassin\",\"reference\":\"pedido-ação-123\",\"amount\":1}}}",
+    "signature": "v1=801515c451291cb30ea60351dbbdb6d622a1aa0a8cd3b9442bcd1ed759ec0e57",
+    "now": 1769860810,
+    "error": "wrong_signature"
+  },
+  {
+    "name": "segredo errado",
+    "secret": "whsec_sim_11111111111111111111111111111111",
+    "timestamp": 1769860800,
+    "body": "{\"id\":\"evt_1vetorassin\",\"type\":\"charge.paid\",\"sequence\":2,\"created_at\":\"2026-01-31T12:00:00.000Z\",\"simulation\":true,\"data\":{\"object\":{\"id\":\"ch_1vetorassin\",\"reference\":\"pedido-ação-123\",\"amount\":1990}}}",
+    "signature": "v1=801515c451291cb30ea60351dbbdb6d622a1aa0a8cd3b9442bcd1ed759ec0e57",
+    "now": 1769860810,
+    "error": "wrong_signature"
+  },
+  {
+    "name": "horário trocado sem assinar de novo",
+    "secret": "whsec_sim_00000000000000000000000000000000",
+    "timestamp": 1769860805,
+    "body": "{\"id\":\"evt_1vetorassin\",\"type\":\"charge.paid\",\"sequence\":2,\"created_at\":\"2026-01-31T12:00:00.000Z\",\"simulation\":true,\"data\":{\"object\":{\"id\":\"ch_1vetorassin\",\"reference\":\"pedido-ação-123\",\"amount\":1990}}}",
+    "signature": "v1=801515c451291cb30ea60351dbbdb6d622a1aa0a8cd3b9442bcd1ed759ec0e57",
+    "now": 1769860810,
+    "error": "wrong_signature"
+  },
+  {
+    "name": "assinatura cortada",
+    "secret": "whsec_sim_00000000000000000000000000000000",
+    "timestamp": 1769860800,
+    "body": "{\"id\":\"evt_1vetorassin\",\"type\":\"charge.paid\",\"sequence\":2,\"created_at\":\"2026-01-31T12:00:00.000Z\",\"simulation\":true,\"data\":{\"object\":{\"id\":\"ch_1vetorassin\",\"reference\":\"pedido-ação-123\",\"amount\":1990}}}",
+    "signature": "v1=801515c451291cb30ea60351dbbdb6d622a1aa0a8cd3b9442bcd1ed759ec0e5",
+    "now": 1769860810,
+    "error": "wrong_signature"
+  },
+  {
+    "name": "assinatura sem a versão",
+    "secret": "whsec_sim_00000000000000000000000000000000",
+    "timestamp": 1769860800,
+    "body": "{\"id\":\"evt_1vetorassin\",\"type\":\"charge.paid\",\"sequence\":2,\"created_at\":\"2026-01-31T12:00:00.000Z\",\"simulation\":true,\"data\":{\"object\":{\"id\":\"ch_1vetorassin\",\"reference\":\"pedido-ação-123\",\"amount\":1990}}}",
+    "signature": "801515c451291cb30ea60351dbbdb6d622a1aa0a8cd3b9442bcd1ed759ec0e57",
+    "now": 1769860810,
+    "error": "wrong_signature"
+  },
+  {
+    "name": "assinatura vazia",
+    "secret": "whsec_sim_00000000000000000000000000000000",
+    "timestamp": 1769860800,
+    "body": "{\"id\":\"evt_1vetorassin\",\"type\":\"charge.paid\",\"sequence\":2,\"created_at\":\"2026-01-31T12:00:00.000Z\",\"simulation\":true,\"data\":{\"object\":{\"id\":\"ch_1vetorassin\",\"reference\":\"pedido-ação-123\",\"amount\":1990}}}",
+    "signature": "",
+    "now": 1769860810,
+    "error": "missing_header"
+  }
+]
