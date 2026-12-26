@@ -125,6 +125,7 @@ class MediaRecorder {
     const context = await browser.newContext({ ...LOOK, viewport: { width: 375, height: 812 } });
     const page = await context.newPage();
     await page.goto(this.simulator.url);
+    await expect(page.locator('#keys .key').first()).toBeEnabled();
     await expect(page.locator('#lines > li[data-event]').first()).toBeVisible();
     await page.locator('.slot').evaluate((slot) => scrollTo(0, slot.getBoundingClientRect().top + scrollY - document.querySelector('.strip').offsetHeight - 12));
     await sleep(300);
@@ -132,6 +133,7 @@ class MediaRecorder {
     await context.close();
   }
 
+  /** A tela refaz o veredito e as linhas da fita durante o ataque: a rolagem parte do que ela não troca, `.report` e `#lines`. */
   async attack() {
     const { page } = this;
     await this.key('atacar').click();
@@ -139,14 +141,17 @@ class MediaRecorder {
     await page.getByLabel('Rodadas de cada ataque').fill('5');
     await sleep(LOOK_MS);
     await page.getByRole('button', { name: 'Atacar', exact: true }).click();
-    const verdict = page.locator('.report .verdict');
-    await verdict.scrollIntoViewIfNeeded();
+    const report = page.locator('.report');
+    const verdict = report.locator('.verdict');
+    await expect(verdict).toBeVisible();
+    await report.scrollIntoViewIfNeeded();
     await expect(verdict).toContainText(/creditou \d vezes/, { timeout: 60_000 });
-    await verdict.evaluate((element) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - document.querySelector('.strip').offsetHeight - 16, behavior: 'smooth' }));
+    await report.evaluate((element) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - document.querySelector('.strip').offsetHeight - 16, behavior: 'smooth' }));
     await sleep(LOOK_MS);
     await this.photo('tela-ataque');
     await sleep(LOOK_MS);
-    await page.locator('.culprit').first().evaluate((line) => line.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    await expect(page.locator('#lines .culprit').first()).toBeVisible();
+    await page.locator('#lines').evaluate((lines) => lines.querySelector('.culprit').scrollIntoView({ block: 'center', behavior: 'smooth' }));
     await sleep(2 * LOOK_MS);
   }
 
