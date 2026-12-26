@@ -1,3 +1,5 @@
+import type { List } from '../contract.ts';
+
 export class PublicJson {
   /**
    * O núcleo guarda o caminho do QR sem o endereço: a porta muda a cada subida
@@ -10,5 +12,9 @@ export class PublicJson {
       }
       return { ...nested, qr_svg_url: `${baseUrl}${String(nested.qr_svg_url)}` };
     });
+  }
+
+  static list<Item>(data: readonly Item[]): { result: List<Item> } {
+    return { result: { object: 'list', simulation: true, data: [...data] } };
   }
 }

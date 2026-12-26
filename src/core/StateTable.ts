@@ -24,8 +24,8 @@ export class StateTable {
   };
 
   static readonly subscription: Record<SubscriptionStatus, readonly SubscriptionStatus[]> = {
-    active: ['past_due', 'canceled'],
-    past_due: ['active', 'canceled'],
+    active: ['active', 'past_due', 'canceled'],
+    past_due: ['active', 'past_due', 'canceled'],
     canceled: [],
   };
 

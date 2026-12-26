@@ -23,6 +23,7 @@ import { StaticFiles } from './StaticFiles.ts';
 export const WILDCARD_HOSTS = ['0.0.0.0', '::'];
 
 const MAX_BODY_BYTES = 64 * 1024;
+const TOKENS_PATH = '/v1/tokens';
 const UI_DIRECTORY = fileURLToPath(new URL('../../ui', import.meta.url));
 
 interface RouteMatch {
@@ -109,6 +110,9 @@ export class Server {
   }
 
   private async answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    if (request.url === TOKENS_PATH) {
+      response.setHeader('Access-Control-Allow-Origin', '*');
+    }
     try {
       this.reply(response, await this.route(request));
     } catch (error) {
