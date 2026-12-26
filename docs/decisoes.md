@@ -180,3 +180,32 @@ Não testado neste planejamento: se o Actions está ligado no repositório remot
 - `Probe.handler` dentro do Express de verdade. O teste imita o `originalUrl` que o Router do Express preenche; instalar o Express só para isso seria uma dependência a mais.
 - Instalação pelo GitHub com arquivo compactado (`npm install github:...`), que só dá para provar com o repositório publicado. A de `git+file://` passou.
 - Windows.
+
+## 25/12/2026, T6 e T7 (modo ataque e tela da fita)
+
+| Decisão | Alternativa | Motivo |
+|---|---|---|
+| Comando `attack.start` no núcleo, que sorteia identificadores e rodadas | Sortear na borda | O sorteio entra no diário: a sessão se repete, e um ataque novo depois de retomar não reusa `{{run}}` |
+| O sorteio das rodadas é um só por ataque; `{{partial}}` guarda uma fração, não centavos | Sortear o valor | O valor pago só se conhece depois do checkout |
+| Campo desconhecido na configuração é recusado | Ignorar | `setle_ms` escrito errado faria o ataque rodar com o padrão sem ninguém notar |
+| `{{reference}}` no checkout e `{{partial}}` fora do estorno são recusados | Trocar por vazio | Ali eles não têm valor |
+| `parallel` mínimo 2 | 1 | Com um pedido por vez não há corrida, e o passo do paralelismo nunca passaria |
+| Simulador fora do ar sai com 64; simulador que morre no meio, ou outro ataque rodando, com 2 | 1 para qualquer erro | O código 1 é só achado |
+| Sonda que não atende `?hold` é inconclusiva | Pular a medida | Sem medir o paralelismo, "nenhuma duplicidade" não vale nada |
+| Paralelismo é o melhor de 3 medidas; abaixo de 1,5 é "um por vez" | Uma medida | Máquina ocupada daria falso inconclusivo |
+| Rodada que não assentou continua inconclusiva mesmo se a leitura final bater | Perdoar | O app passou de `wait_ms`: quem lê precisa saber |
+| `reset` e o encerramento abortam o ataque; diário retomado com aviso retido solta o que ficou | Deixar retido | A sessão retomada nunca mais entregaria aviso |
+| `AttackResult.reason` | Só o estado | "Não configurado" precisa dizer o que falta |
+| Classes além da lista: `Attack`, `AttackStage`, `Preflight`, `AppClient`, `Inconclusive` | Tudo no `AttackRunner` | Uma classe por arquivo; o runner passaria de 500 linhas |
+| A tela segue a ficha de design do programa, e não a "Direção visual" do plano | O plano | A ficha é posterior e mais específica: cores, medidas, teclas no alto e resposta do app à direita |
+| O ponto do meio da faixa (`SIMULAÇÃO · nenhum...`) virou frases separadas | Manter | Lê melhor e quebra direito em 320 px |
+| A tela nunca mostra a `api_key` | Pôr no comando do autoteste | Foto de tela não vaza nada; o comando usa `$PAYDRILL_API_KEY` |
+| Fita, trilho e painéis em JavaScript puro com `textContent` | Biblioteca | Nada a compilar e nenhum texto vira HTML |
+| Classes de tela além da lista: `Dom`, `Words`, `ConnectPanel`, `SelfTest` | Repetir em cada painel | Montagem de elemento e tradução de termo num lugar só; sem ligar o endereço de aviso pela tela, a fita fica sem respostas |
+| A tela relê a fita inteira ao abrir e o painel do ataque segue a fita | Consultar o relatório de tempo em tempo | O ataque começado pelo terminal aparece na tela sem código a mais |
+| Teste de tela só no GitHub Actions (`telas.yml`) | No computador | Regra do programa |
+
+### Não testado
+
+- Leitor de tela de verdade: há nomes, papéis e o axe, mas ninguém ouviu a página.
+- Aparelho de verdade: as larguras são de janela.

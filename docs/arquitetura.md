@@ -55,7 +55,15 @@ src/
     ControlRoutes.ts       /_sim: relógio, perfil, entregas, fita, SSE, diário, reset
     AttackRoutes.ts        /_sim/attack
   attack/
-    AttackPlan.ts  AttackRunner.ts  AttackOracle.ts  AttackConfig.ts
+    AttackConfig.ts        o arquivo do ataque lido e conferido; preenche os marcadores
+    AttackPlan.ts          puro: sorteio das rodadas
+    AttackOracle.ts        puro: compara simulador e sonda e diz o achado
+    AttackRunner.ts        um ataque por vez, relatórios da sessão
+    Attack.ts              uma execução: conferência, rodadas, leitura final, veredito
+    Preflight.ts           os quatro passos da conferência
+    AttackStage.ts         o que as rodadas sabem fazer: pagar, soltar aviso, esperar assentar
+    AppClient.ts           pedidos ao app atacado e a sonda assinada
+    Inconclusive.ts        "não deu para medir", que não é achado nem defeito
   client/                  biblioteca TypeScript
     PaydrillClient.ts  Webhook.ts  SimControl.ts  Probe.ts  index.ts
     resources/             um arquivo por grupo de rota (ChargesResource.ts, RefundsResource.ts...)
@@ -118,7 +126,7 @@ app do usuário ◀── POST assinado ── DeliverySender ◀── caixa de
 
 ### Módulos e comandos
 
-`Kernel.register(módulo)`: cada módulo declara os tipos de comando que trata e os timers que agenda. `simulator.ts` registra na subida os módulos de fora de `src/core/` (entrega e ataque), então ninguém edita `Kernel.ts` para criar comando. Todos os tipos de comando ficam em `contract.ts` desde a T1, inclusive os que outra tarefa implementa: `delivery.result`, `delivery.hold` (`{on}`), `delivery.release` (`{event_id, copies}`) e `attack.note` (linha de ataque na fita).
+`Kernel.register(módulo)`: cada módulo declara os tipos de comando que trata e os timers que agenda. `simulator.ts` registra na subida os módulos de fora de `src/core/` (entrega e ataque), então ninguém edita `Kernel.ts` para criar comando. Todos os tipos de comando ficam em `contract.ts` desde a T1, inclusive os que outra tarefa implementa: `delivery.result`, `delivery.hold` (`{on}`), `delivery.release` (`{event_id, copies}`), `attack.start` (sorteia as rodadas, para o sorteio entrar no diário) e `attack.note` (linha de ataque na fita).
 
 ### Relógio
 
@@ -466,46 +474,19 @@ Exemplos, com o mesmo contrato de ataque:
 
 ## Direção visual
 
-Pedido do dono: fita de máquina de cartão com os avisos caindo em ordem errada; branco térmico, preto e azul-ciano.
+Vale a ficha `paydrill` do guia de design do programa, posterior a este plano. O que está na tela e em `design/design-system.html`:
 
-- **A máquina e a fita.** O fundo é o corpo preto da máquina. A fita branca sai de uma fenda no topo; cada evento é um trecho impresso, com picote entre trechos, e o mais novo empurra os outros para baixo.
-- **A ideia que só serve aqui: o trilho da ordem.** Na margem esquerda da fita correm duas colunas de números, "emitido" (`sequence`) e "entregue" (`delivery_order`). Uma linha azul-ciano liga cada evento à posição em que foi entregue ao app. Em ordem, as linhas são paralelas; fora de ordem, elas se cruzam; duplicado, a linha se bifurca; nunca enviado, a linha termina num corte. A pessoa vê o problema antes de ler.
-- **Carimbo.** O que deu errado na entrega é carimbado em azul-ciano por cima da impressão preta: `DUPLICADO ×2`, `ATRASADO 30 s`, `FORA DE ORDEM`, `NÃO ENVIADO`, `NOVA TENTATIVA 2/4`. Veredito do ataque em bloco invertido (branco sobre preto), como destaque de impressora térmica. Não há vermelho: a informação está no texto e na forma.
-- **Duas leituras da mesma fita:** "Emitidos" (ordem de `sequence`) e "Entregues" (ordem de `delivery_order`, com as cópias).
-- **Controles** no corpo da máquina, à direita: relógio em dígitos grandes com teclas `+1 min`, `+1 h`, `+1 dia`, `+1 mês` e congelar; perfil de entrega; nova cobrança; ataque. Em 375 px a fita ocupa a largura e os controles viram a aba "Controles".
-- **Segunda via:** abrir uma cobrança desenrola o recibo dela, com QR, copia e cola, linha do tempo e ações (pagar, estornar, contestar, resolver).
-- **Faixa fixa** no topo: `SIMULAÇÃO · nenhum dinheiro de verdade · semente 42 · 127.0.0.1:4490`.
-- **Estados:** vazio é a página de autoteste da impressora, com o comando para criar a primeira cobrança; carregando é a fita avançando em branco; erro é a tarja "sem conexão com o simulador"; muitos dados mantém as 500 linhas mais novas e um botão para as anteriores; texto longo quebra dentro da largura da fita.
-- **Movimento com função:** a fita avança em passos (`steps`), como papel saindo; o carimbo bate uma vez; a linha do trilho é desenhada do emitido ao recebido. Com `prefers-reduced-motion` nada anima e tudo aparece no lugar.
-- **Tipografia:** Departure Mono (OFL-1.1) na fita, nos números e nos títulos, em múltiplos do desenho de 11 px para o pixel ficar inteiro. Fonte do sistema nos rótulos dos controles.
-- **Ícones:** Lucide, um conjunto só.
+- **Balcão, fenda e fita.** Fundo `#111111` (padrão) ou `#DDDDD8` (tema claro do computador). A fita de 320 px, `#111111` sobre `#F7F6F1` nos dois temas, sai de uma fenda no alto, com picote embaixo; no tema claro leva contorno de 2 px. O mais novo entra por cima, em passos de 22 px, em 180 ms.
+- **Trilho da ordem**, à esquerda: "emitido" (`sequence`) e "entregue" (`delivery_order`). Reta na ordem; cruzada, em ciano, fora dela; bifurcada em dobro; cortada quando não saiu. Abaixo de 720 px vira um número na margem da linha.
+- **Resposta do app**, à direita de cada linha; no celular, embaixo dela, recuada.
+- **Carimbos com texto:** `DUPLICADO ×2`, `ATRASADO 30 s`, `FORA DE ORDEM`, `NÃO ENVIADO`, `NOVA TENTATIVA 2/4`, `ASSINATURA RECUSADA`, `SEM DESTINO`. Não há vermelho.
+- **Duas leituras:** "Entregues" (uma linha por entrega, com as cópias) e "Emitidos" (uma linha por evento).
+- **Teclas** 1 cobrar, 2 duplicar, 3 embaralhar, 4 atacar, 5 relógio. São botões; com o foco nelas, os números do teclado fazem o mesmo. Os seis perfis ficam no visor.
+- **Segunda via:** recibo da cobrança com QR, copia e cola, linha do tempo e ações.
+- **Ataque:** a fenda e o visor mudam de cor e o visor escreve "ataque". No achado, as linhas culpadas ficam marcadas na fita.
+- **Faixa fixa** no alto, com SIMULAÇÃO, semente e endereço.
+- **Estados:** autoteste da impressora (vazia), fita em branco (carregando), tarja "sem conexão" com controles travados, 500 linhas mais novas e botão para as anteriores, texto longo que quebra.
+- **Letras:** Pixelify Sans 500 no visor e nos títulos (16 e 24 px), Departure Mono 15 px na fita, letra do sistema no resto. A partir de 1680 px tudo cresce junto.
+- **Movimento reduzido:** nada anima.
 
-### Tokens
-
-| Token | Valor | Uso | Contraste |
-|---|---|---|---|
-| `--paper` | `#F3F4F1` | fita | |
-| `--paper-shade` | `#E6E8E3` | trecho selecionado, picote | |
-| `--ink` | `#141414` | impressão | 16,7:1 sobre `--paper` |
-| `--ink-faded` | `#5C605E` | impressão secundária | 5,8:1 sobre `--paper`; 5,2:1 sobre `--paper-shade` |
-| `--stamp` | `#00708F` | carimbo e trilho sobre a fita | 5,1:1 sobre `--paper` |
-| `--stamp-deep` | `#00647F` | carimbo sobre trecho selecionado | 5,4:1 sobre `--paper-shade` |
-| `--perf` | `#C9CCC8` | picote, só decorativo | |
-| `--machine` | `#0C0E0F` | fundo | |
-| `--panel` | `#171A1C` | painel de controles | |
-| `--panel-line` | `#6A7478` | borda de campo e de tecla | acima de 3:1 sobre `--panel` |
-| `--on-machine` | `#E8EBEA` | texto no painel | 14,6:1 sobre `--panel` |
-| `--on-machine-muted` | `#98A2A5` | rótulo | 6,7:1 sobre `--panel` |
-| `--signal` | `#3CCBEB` | ação principal, foco e relógio no painel | 9,1:1 sobre `--panel` |
-
-```
---font-print: "Departure Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
---font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
---print-1: 16.5px;  --print-2: 22px;  --print-3: 33px;  --title-1: 44px;  --title-2: 66px;  --title-3: 88px;
---space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
---tape-width: 46ch;  --radius-key: 6px;  --radius-paper: 0;
---feed: 160ms steps(4, end);  --stamp-hit: 120ms ease-out;  --rail-draw: 240ms linear;
---focus-machine: 2px solid var(--signal);  --focus-paper: 2px solid var(--stamp);
-```
-
-Um teste calcula o contraste de cada par da tabela a partir do `tokens.css`.
+Os tokens ficam só em `ui/css/tokens.css`, e `test/ui/tokens.test.ts` calcula o contraste de cada par nos dois temas. `--line`, da ficha, não chega a 3:1: serve para divisória, e a borda de campo usa `--field-line`.
