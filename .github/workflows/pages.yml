@@ -1,7 +1,9 @@
 name: pages
 
-# Só à mão: a página é publicada quando quem mantém pedir.
+# Só publica com o Pages ligado em Settings, Pages, Source: GitHub Actions.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
