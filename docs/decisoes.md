@@ -90,7 +90,7 @@ Nada além de `docs/` existe ainda: as nove tarefas do plano estão por fazer. F
 
 | Assunto | Plano | Passa a valer | Motivo |
 |---|---|---|---|
-| Branch | `git init -b main`, sem `push` | A branch `work/build`, que já existe com `docs/`. Só ela é enviada, sem force; `main` não é tocada | Regra do programa. O repositório remoto já existe e é privado |
+| Branch | `git init -b main`, sem `push` | A branch `work/build`, que já existe com `docs/`. Só ela é enviada, sem force; `main` não é tocada | Regra do programa. O repositório remoto já existe |
 | Fila da máquina | `vez pesado 3` | `vez pesado 1` | Máquina sem ventoinha, vários times ao mesmo tempo |
 | Teste de tela | Playwright local com `channel: 'chrome'` por `vez tela 1` | Nenhum navegador nesta máquina. Um workflow da branch (`.github/workflows/telas.yml`) roda Playwright em Chromium, Firefox e WebKit, de 320 a 1920 px, e guarda as fotos como artefato; quem implementa baixa e olha | O navegador local já travou a máquina duas vezes. Alternativa rejeitada: adiar a prova de tela para depois da publicação, porque a tela ficaria sem ser vista |
 | Larguras | 375, 768, 1440 | 320, 375, 768, 1024, 1440, 1920 | Regra do programa. As três do plano continuam sendo as que vão para `docs/evidencias/design/` |
@@ -98,7 +98,7 @@ Nada além de `docs/` existe ainda: as nove tarefas do plano estão por fazer. F
 | Desenho | "Direção visual" e tokens de `docs/arquitetura.md` | A ficha do `paydrill` em `DESIGN.md` do programa (24/12, posterior ao plano e declarada acima dele): balcão preto por padrão e tema claro por `prefers-color-scheme`, fita de 320 px no centro, trilho da ordem à esquerda, resposta do app à direita, teclas 1 a 5 no alto, Pixelify Sans no visor e no título, Departure Mono na fita, cores da ficha | A ficha é do dono e é mais nova. Da arquitetura continuam os carimbos, as duas leituras, a segunda via, os estados e o teste de contraste, que passa a ler os valores da ficha |
 | Tema | Alternável fora da v1 | Continua sem botão de troca; os dois temas existem e seguem o sistema | A ficha exige os dois; o botão continua fora |
 | Nome antigo | `PaytwiceClient`, `PaytwiceServiceProvider` | `PaydrillClient`, `PaydrillServiceProvider` | Sobra da troca de nome do projeto |
-| CI | "Só roda depois da publicação" | O workflow de telas já roda na branch. `ci.yml` e `pages.yml` são escritos, mas Pages e publicação continuam com o dono | O remoto privado já aceita Actions; os minutos são limitados, então as mudanças de tela vão juntas |
+| CI | "Só roda depois da publicação" | O workflow de telas já roda na branch. `ci.yml` e `pages.yml` são escritos, mas Pages e publicação continuam com o dono | As mudanças de tela vão juntas, para rodar menos vezes |
 
 Não testado neste planejamento: se o Actions está ligado no repositório remoto e quantos minutos restam. A primeira etapa com tela (T7) descobre no primeiro envio; se não rodar, a prova de tela fica escrita como não executada.
 
@@ -224,7 +224,10 @@ Não testado neste planejamento: se o Actions está ligado no repositório remot
 | Título da página em Pixelify Sans maior que os 24 px da ficha | 24 px | Em 1440 px o título sumia ao lado da fita |
 | Cores e medidas repetidas em `site/style.css`, com teste de igualdade | Importar `ui/css/tokens.css` | O Pages publica só `site/`; as fontes são cópia pelo mesmo motivo |
 | Endereço da página no teste é interceptado pelo Playwright | Subir um servidor | Nada a manter |
-| `telas.yml` também grava prints e vídeo | Workflow separado | Um navegador só instalado, menos minutos |
-| `ci.yml` chama `telas.yml`, menos em `work/build`, onde ele já roda sozinho | Rodar duas vezes | Repositório privado tem minutos contados |
+| `telas.yml` também grava prints e vídeo | Workflow separado | Um navegador só instalado |
+| `ci.yml` chama `telas.yml`, na `main` e em pull request | Dois workflows com os mesmos gatilhos | Uma execução só diz se tudo passou |
+| `pages.yml` publica a cada envio à `main` | Só à mão | A página acompanha o código. O Pages precisa ser ligado uma vez no repositório |
+| Bloco de código da página quebra a linha | Rolar de lado | No celular o comando de instalar aparecia cortado |
+| A tela busca a chave antes da primeira chamada a `/v1` | Travar a fita até o estado chegar | A fita aparece na hora e o clique funciona |
 | `sem-marca.sh` procura palavra inteira e pula os arquivos de trava | Procurar trecho | Nome curto de marca aparece dentro de palavra comum; as travas trazem endereço de doação das dependências |
 | `NOTICE` entra no pacote npm | Só no repositório | A Apache-2.0 pede que ele acompanhe a distribuição |

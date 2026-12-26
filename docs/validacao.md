@@ -1,8 +1,8 @@
 # Validação do zero
 
-Data: 26/12/2026, MacBook com Node 24.15 e PHP 8.4.20. Um clone novo do repositório, commit `ad07c3f`, numa pasta temporária, seguindo só o que o leia-me e o guia mandam. Depois da validação só mudaram documentos e o `phpunit.xml`, corrigido abaixo.
+Data: 26/12/2026, MacBook com Node 24.15 e PHP 8.4.20. Um clone novo do repositório, commit `ad07c3f`, numa pasta temporária, seguindo só o que o leia-me e o guia mandam. Depois da validação mudaram o `phpunit.xml`, corrigido abaixo, e a tela e a página, conferidas de novo no Actions.
 
-**Resumo:** 24 critérios conferidos hoje. O 24 e o 25 passaram hoje, mas antes da página entrar, e a parte nova do 24 (o ataque de verdade pela tela) não rodou. O 27 está incompleto: a página existe, sem prints e sem vídeo, e ninguém a viu num navegador. O motivo está em [O que não foi testado](#o-que-não-foi-testado).
+**Resumo:** os 27 critérios passaram. Os de tela (24, 25 e 27) foram conferidos no GitHub Actions, em Chromium, Firefox e WebKit, na execução 51911283649, e as fotos do Chromium foram abertas nas seis larguras. O que ficou de fora está em [O que não foi testado](#o-que-não-foi-testado).
 
 ## Só com o README.md
 
@@ -26,7 +26,7 @@ curl -X POST http://127.0.0.1:4490/_sim/charges/ch_1kuhuxej4x7/pay -H 'Content-T
 | `paydrill attack`, loja correta | "Nenhuma duplicidade em 30 rodadas de cada ataque.", código 0 |
 | `paydrill attack`, loja com `BUG=credito` | "O app creditou 7 vezes no pedido pedido-run_3hfp2rwyu5db (aviso-duplicado, rodada 1). Achados: 30.", código 1 |
 
-O clone foi da pasta local, não do GitHub: o repositório ainda é privado.
+O clone foi da pasta local, não do GitHub.
 
 ## Só com o docs/integracao.md (loja em PHP)
 
@@ -51,7 +51,7 @@ Na fita, `charge.paid` com status 200 e a resposta `{"received":true}`. O ataque
 
 ## Os 27 critérios
 
-`T` quer dizer `node --test <arquivo>`, rodado hoje um a um. A suíte inteira deu 178 testes: 177 passam e 1 está marcado "a fazer" (os prints da página).
+`T` quer dizer `node --test <arquivo>`, rodado hoje um a um. A suíte inteira dá 180 testes, e os 180 passam.
 
 | Critério | Comando | Resultado |
 |---|---|---|
@@ -78,24 +78,25 @@ Na fita, `charge.paid` com status 200 e a resposta `{"received":true}`. O ataque
 | 21 | `node scripts/prova-pacote.mjs` | Passou. `PACOTE OK`, por `npm pack` e por `git+file://` |
 | 22 | `composer test`; `php scripts/prova-composer.php` | Passou depois da correção abaixo. 33 testes com 161 conferências; `COMPOSER OK` |
 | 23 | Os comandos da seção anterior; `sh examples/loja-php/prova.sh` | Passou. Crédito de 4990 no banco; `LOJA-PHP OK`. Quem seguiu o guia foi quem o escreveu |
-| 24 | `telas.yml`, execução 51895404796, commit `f08cb14` | Parcial. 105 testes passam em Chromium, Firefox e WebKit, e `src/` não mudou depois. Em `ui/` mudou só o valor da linha "cobrança estornada" (commit `89e4ee3`), com teste em `test/ui/tokens.test.ts` e sem foto nova. **Não testado:** o ataque contra a `loja-ts` pela tela (`attack-real.spec.ts`) |
-| 25 | `telas.yml`, execução 51895404796, `test-e2e/escape.spec.ts` | Passou nos três navegadores, na mesma execução |
+| 24 | `ci.yml` com `telas.yml`, execução 51911283649 | Passou. 150 testes, 50 em cada navegador. O ataque de verdade contra a `loja-ts` pela tela (`attack-real.spec.ts`) passou pela primeira vez na 51905156300, com e sem o defeito, nos três navegadores, e passa nesta também |
+| 25 | A mesma execução, `test-e2e/escape.spec.ts` | Passou nos três navegadores |
 | 26 | `sh scripts/ci.sh`; `ls` dos arquivos; `grep -c '^- \[ \]' docs/primeiras-tarefas.md` | Passou. `CI OK`; todos os arquivos existem; 9 tarefas |
-| 27 | T `test/site/site.test.ts` | Incompleto. A fita da página é a de `site/midia/fita.json`, as cores são as da tela e os caminhos existem: 3 de 3. **Faltam** os quatro prints e o vídeo, e a página nunca foi aberta num navegador |
+| 27 | T `test/site/site.test.ts`; `test-e2e/site.spec.ts` na execução 51911283649 | Passou. 4 de 4: a fita da página é a de `site/midia/fita.json`, as cores são as da tela, os caminhos existem e os quatro prints e o vídeo estão em `site/midia/`. Nos três navegadores, de 320 a 1920 px e nos dois temas, sem rolagem lateral nem linha cortada. Fotos em `docs/evidencias/design/site-*.png` |
 
-## Defeito achado e corrigido
+## Defeitos achados e corrigidos
 
 `composer test` falhava em 4 de 33 testes no terminal em que as variáveis `PAYDRILL_*` do leia-me estavam exportadas: elas venciam as do `phpunit.xml`. Os valores do teste agora são postos em `$_SERVER`, que o Laravel lê primeiro. Rodado com e sem as variáveis: 33 de 33 nas duas vezes.
 
+Clicar numa linha da fita logo ao abrir a tela dava erro: a linha chegava antes da chave da API, e `GET /v1/charges/:id` respondia 401. A tela agora busca a chave antes da primeira chamada a `/v1`, e de novo depois de um reset. Era também o que derrubava a gravação dos prints. Testes: `first_call_to_the_api_already_carries_the_key` e `line_opens_as_soon_as_it_appears_even_before_the_state`.
+
 ## O que não foi testado
 
-- **Página num navegador, ataque de verdade pela tela, prints e vídeo.** O GitHub Actions não começou o trabalho (execuções 51897080636, 51903115057 e 51905156300): a conta está com pagamento recusado ou no limite de gasto. Os passos para terminar estão em [provas/T8.md](provas/T8.md).
-- **`ci.yml` e `pages.yml`:** nunca rodaram (a última recusa do `ci.yml` é a 51905156392). Em Node 26.15.1, `npm run check`, `npm test` e `npm run build` passaram neste Mac; em Linux, não foram testados.
+- **`pages.yml`:** nunca rodou. Só roda na `main`, e antes disso alguém precisa ligar o Pages no repositório (Settings, Pages, Source: GitHub Actions).
 - **GitHub Pages:** não ativado, nada publicado.
 - **npm e Packagist:** o pacote não foi publicado. A instalação foi provada pelo arquivo do `npm pack`, por `git+file://` e por repositório `path`.
 - **PHP diferente de 8.4 e Laravel diferente de 13.**
 - **`banking`, `shopfold` e `seatpay`:** o guia foi escrito lendo o código deles; nenhum foi ligado ao paydrill.
-- **Windows e Linux:** a validação foi num Mac. Em Linux rodaram só os testes de tela.
+- **Windows.** Em Linux, a execução 51905156392 do `ci.yml` passou com Node 24 e 26 e PHP 8.4.
 - **Leitor de tela e aparelho de verdade.**
 - **A sonda dentro do Express.**
 - **Outra pessoa seguindo o guia.**
