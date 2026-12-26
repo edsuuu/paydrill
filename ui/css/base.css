@@ -41,6 +41,7 @@ h1,
 h2,
 h3 {
   font: 500 var(--size-title) / 1.15 var(--font-screen);
+  word-spacing: 0.2em;
 }
 
 button,

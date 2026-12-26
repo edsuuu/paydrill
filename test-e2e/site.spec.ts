@@ -40,6 +40,8 @@ for (const width of WIDTHS) {
       .locator('.paper, .answer, .tell, .how, .rail span')
       .evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 1 && box.clientWidth > 0 && getComputedStyle(box).display !== 'inline').map((box) => box.outerHTML.slice(0, 120)));
     expect(cut).toEqual([]);
+    const clipped = await page.locator('.entry').evaluateAll((rows) => rows.filter((row) => row.scrollHeight > row.clientHeight + 1).map((row) => row.textContent));
+    expect(clipped).toEqual([]);
 
     await page.screenshot({ path: `test-results/fotos/${test.info().project.name}/site-dobra-${width}.png` });
     await loadImages(page);

@@ -126,7 +126,7 @@ class MediaRecorder {
     const page = await context.newPage();
     await page.goto(this.simulator.url);
     await expect(page.locator('#lines > li[data-event]').first()).toBeVisible();
-    await page.locator('.slot').evaluate((slot) => scrollTo(0, slot.getBoundingClientRect().top + scrollY - 48));
+    await page.locator('.slot').evaluate((slot) => scrollTo(0, slot.getBoundingClientRect().top + scrollY - document.querySelector('.strip').offsetHeight - 12));
     await sleep(300);
     await this.photo('tela-375', page);
     await context.close();
@@ -142,7 +142,7 @@ class MediaRecorder {
     const verdict = page.locator('.report .verdict');
     await verdict.scrollIntoViewIfNeeded();
     await expect(verdict).toContainText(/creditou \d vezes/, { timeout: 60_000 });
-    await verdict.evaluate((element) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }));
+    await verdict.evaluate((element) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - document.querySelector('.strip').offsetHeight - 16, behavior: 'smooth' }));
     await sleep(LOOK_MS);
     await this.photo('tela-ataque');
     await sleep(LOOK_MS);

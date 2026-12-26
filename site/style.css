@@ -109,6 +109,7 @@ h1,
 h2,
 h3 {
   font: 500 1.5rem / 1.15 var(--font-screen);
+  word-spacing: 0.2em;
   text-wrap: balance;
 }
 
@@ -117,7 +118,7 @@ h1 {
 }
 
 h3 {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
 }
 
 img,
@@ -253,13 +254,15 @@ h2.head {
 .tell,
 .how {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-content: start;
 }
 
 .caption {
   color: var(--text-soft);
-  font: 500 1rem / 1.2 var(--font-screen);
+  font: 500 1.25rem / 1.2 var(--font-screen);
+  word-spacing: 0.2em;
 }
 
 .tell dl,
@@ -331,9 +334,14 @@ figcaption {
   margin-left: auto;
 }
 
+.stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.375rem;
+  margin-top: 0.25rem;
+}
+
 .stamp {
-  display: inline-block;
-  margin: 0.25rem 0.375rem 0 0;
   padding: 0 0.5rem;
   border: 2px solid var(--stamp);
   color: var(--stamp);
@@ -485,11 +493,11 @@ footer a {
   .cover > .head::before {
     content: '';
     position: absolute;
-    inset: -0.4375rem -0.5rem auto;
-    height: 0.875rem;
-    border-radius: 0.5rem;
+    inset: -0.125rem 0 auto;
+    height: 0.25rem;
+    border-radius: 0.125rem;
     background: var(--slot);
-    box-shadow: 0 0 0 1px var(--line);
+    box-shadow: 0 0 0 0.3125rem var(--slot), 0 0 0 0.375rem var(--line);
   }
 
   .answer {
@@ -518,6 +526,12 @@ footer a {
   .clock .tell img {
     max-width: 16rem;
     margin: 0 auto;
+  }
+}
+
+@media (max-width: 22rem) {
+  h1 {
+    font-size: 1.5rem;
   }
 }
 
@@ -610,6 +624,12 @@ footer a {
   .act > .tell,
   .act > .how {
     padding-block: 5rem 2.5rem;
+  }
+
+  /* O título da seção fica na altura do texto ao lado, e não no fim do papel em branco. */
+  .act > h2.head {
+    justify-content: flex-start;
+    padding-top: 5rem;
   }
 
   .cover > .tell,
@@ -714,7 +734,7 @@ footer a {
   }
 
   #cobranca > figure img {
-    max-width: 20rem;
+    max-width: min(20rem, 100%);
   }
 
   #ataque > .tell,
@@ -737,17 +757,18 @@ footer a {
 
   .act > .bench {
     grid-column: 1 / -1;
+    justify-self: center;
+    width: 100%;
+    max-width: 76rem;
     padding-block: 4rem;
   }
 
   .bench > :is(img, video) {
-    max-width: 76rem;
-    margin: 0 auto;
     outline: 2px solid var(--line);
   }
 
   .bench figcaption {
-    max-width: 24rem;
+    max-width: calc(50% - var(--tape) / 2 - 1rem);
   }
 
   footer {

@@ -82,7 +82,7 @@ export class ChargeSheet {
       ['Forma de pagamento', charge.method === 'pix' ? 'Pix' : 'Cartão de teste'],
       ['Cobrança', charge.id],
     ];
-    return Dom.make('dl', {}, ...facts.filter(Boolean).flatMap(([name, value]) => [Dom.make('dt', { text: name }), Dom.make('dd', { text: value })]));
+    return Dom.make('dl', {}, ...facts.filter(Boolean).map(([name, value]) => Dom.make('div', {}, Dom.make('dt', { text: name }), Dom.make('dd', { text: value }))));
   }
 
   pix({ pix }) {

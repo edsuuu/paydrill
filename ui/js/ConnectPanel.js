@@ -26,7 +26,7 @@ export class ConnectPanel {
     return Dom.make(
       'div',
       { class: 'endpoint' },
-      Dom.make('code', { text: url }),
+      Dom.make('code', {}, ...url.split(/(?<=[^:/]\/)/).flatMap((part) => [part, Dom.make('wbr')])),
       Dom.make(
         'button',
         { class: 'key icon-only', type: 'button', 'aria-label': `Parar de avisar ${url}`, on: { click: () => this.send(() => this.api.delete(`/v1/webhook_endpoints/${id}`)) } },
