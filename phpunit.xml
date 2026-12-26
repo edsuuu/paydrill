@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         cacheDirectory="vendor/.phpunit.cache"
+         colors="true"
+         executionOrder="random"
+         failOnDeprecation="true"
+         failOnNotice="true"
+         failOnRisky="true"
+         failOnWarning="true">
+    <testsuites>
+        <testsuite name="unit">
+            <directory>php/tests/Unit</directory>
+        </testsuite>
+        <testsuite name="integration">
+            <directory>php/tests/Integration</directory>
+        </testsuite>
+        <testsuite name="laravel">
+            <directory>php/tests/Laravel</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="DB_CONNECTION" value="testing"/>
+        <env name="PAYDRILL_WEBHOOK_SECRET" value="whsec_sim_phpunit"/>
+        <env name="PAYDRILL_ATTACK_TOKEN" value="token-de-teste"/>
+    </php>
+</phpunit>

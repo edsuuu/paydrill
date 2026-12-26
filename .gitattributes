@@ -1,0 +1,15 @@
+# O pacote do Composer sai sem o que não é da biblioteca PHP.
+# Não ponha aqui src/, bin/, ui/, tsconfig*.json nem package*.json: o npm instala do GitHub
+# pelo mesmo arquivo compactado e precisa deles para gerar dist/.
+/.github export-ignore
+/design export-ignore
+/docs export-ignore
+/examples export-ignore
+/fixtures export-ignore
+/php/tests export-ignore
+/scripts export-ignore
+/site export-ignore
+/test export-ignore
+/test-e2e export-ignore
+/phpunit.xml export-ignore
+/testbench.yaml export-ignore
