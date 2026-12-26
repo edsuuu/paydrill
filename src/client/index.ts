@@ -1,3 +1,17 @@
 export type * from '../contract.ts';
+export { ApiError } from './ApiError.ts';
+export type { ApiErrorCode } from './ApiError.ts';
+export { PaydrillClient } from './PaydrillClient.ts';
+export type { ClientOptions } from './PaydrillClient.ts';
+export { Probe } from './Probe.ts';
+export type { ProbeAmounts, ProbeLookup, ProbeReply, ProbeRequest } from './Probe.ts';
+export type { NewCharge } from './resources/ChargesResource.ts';
+export type { NewRefund } from './resources/RefundsResource.ts';
+export type { NewSubscription } from './resources/SubscriptionsResource.ts';
+export type { NewWebhookEndpoint } from './resources/WebhookEndpointsResource.ts';
 export { SignatureError } from './SignatureError.ts';
+export type { SignatureErrorReason } from './SignatureError.ts';
+export { SimControl } from './SimControl.ts';
+export type { WriteOptions } from './Transport.ts';
 export { Webhook } from './Webhook.ts';
+export type { VerifyOptions } from './Webhook.ts';
