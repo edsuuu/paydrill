@@ -27,9 +27,14 @@ export class DeliverySender {
   }
 
   send(delivery: OutgoingDelivery, secret: string, baseUrl: string): void {
+    const url = new URL(delivery.url);
+    if (!this.target.allows(url)) {
+      const refused = { delivery_id: delivery.delivery_id, status: null, response_body: null, error: 'connection_failed', duration_ms: null } as const;
+      queueMicrotask(() => this.report(refused));
+      return;
+    }
     const body = Buffer.from(PublicJson.encode(delivery.event, baseUrl));
     const timestamp = Math.floor(Date.now() / 1_000);
-    const url = new URL(delivery.url);
     const startedAt = performance.now();
     const send = url.protocol === 'https:' ? httpsRequest : httpRequest;
 

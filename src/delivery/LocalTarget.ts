@@ -34,6 +34,15 @@ export class LocalTarget {
     }
   }
 
+  /**
+   * Endereço IP escrito na URL não passa por `lookup`. Sem esta conferência, um diário gravado
+   * com --allow-host e reaberto sem ele mandaria aviso para fora da máquina.
+   */
+  allows(url: URL): boolean {
+    const hostname = LocalTarget.hostname(url);
+    return isIP(hostname) === 0 || this.allowedHosts.has(hostname) || LocalTarget.isLoopback(hostname);
+  }
+
   /** Confere de novo na hora de conectar: o nome pode ter passado a apontar para outro lugar. */
   readonly lookup: LookupFunction = (hostname, options, callback) => {
     lookup(hostname, { ...options, all: true }, (error, addresses) => {

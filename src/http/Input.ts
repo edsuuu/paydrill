@@ -27,6 +27,15 @@ export class Input {
     return new Input(value as Record<string, unknown>);
   }
 
+  /** @throws {Refusal} */
+  static fromQuery(query: URLSearchParams, name: string, fallback: number, max = Number.MAX_SAFE_INTEGER): number {
+    const text = query.get(name) ?? String(fallback);
+    if (!/^\d{1,16}$/.test(text) || Number(text) > max) {
+      throw Refusal.invalid(name, `"${name}" precisa ser um número inteiro de 0 a ${max}.`);
+    }
+    return Number(text);
+  }
+
   all(): Record<string, unknown> {
     return this.fields;
   }
@@ -49,6 +58,23 @@ export class Input {
       throw Refusal.invalid(name, `"${name}" precisa ser um número inteiro de ${min} a ${max}.`);
     }
     return value;
+  }
+
+  ratio(name: string): number {
+    const value = this.fields[name];
+    if (typeof value !== 'number' || !(value >= 0 && value <= 1)) {
+      throw Refusal.invalid(name, `"${name}" precisa ser um número de 0 a 1.`);
+    }
+    return value;
+  }
+
+  range(name: string, max: number): [number, number] {
+    const value = this.fields[name];
+    const [from, to, ...rest]: unknown[] = Array.isArray(value) ? value : [];
+    if (!Number.isInteger(from) || !Number.isInteger(to) || rest.length > 0 || Number(from) < 0 || Number(from) > Number(to) || Number(to) > max) {
+      throw Refusal.invalid(name, `"${name}" precisa ser [mínimo, máximo], dois inteiros de 0 a ${max}.`);
+    }
+    return [Number(from), Number(to)];
   }
 
   amount(name = 'amount'): number {

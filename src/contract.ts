@@ -418,7 +418,7 @@ export interface TimerBodies {
   'dispute.open': { charge_id: string };
   'subscription.cycle': { subscription_id: string };
   'subscription.retry': { subscription_id: string; attempt: number };
-  'delivery.due': { delivery_id: string };
+  'delivery.due': { delivery_ids: string[] };
   'delivery.window': { endpoint_id: string };
 }
 
