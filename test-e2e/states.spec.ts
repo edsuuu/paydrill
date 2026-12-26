@@ -27,6 +27,15 @@ test('loading_shows_blank_tape', async ({ stage }) => {
   await expect(stage.key('cobrar')).toBeEnabled();
 });
 
+test('first_line_does_not_wait_for_the_state_to_take_the_self_test_place', async ({ stage }) => {
+  await stage.open();
+  await expect(stage.page.locator('#selftest')).toBeVisible();
+  await stage.page.route('**/_sim/state', () => {});
+  stage.pix('pedido-1');
+  await expect(stage.lines).toHaveCount(1);
+  await expect(stage.page.locator('#selftest')).toBeHidden();
+});
+
 test('line_opens_as_soon_as_it_appears_even_before_the_state', async ({ stage }) => {
   await stage.start();
   stage.pix('pedido-1');
