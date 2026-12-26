@@ -3,6 +3,8 @@ name: telas
 on:
   push:
     branches: [work/build]
+    paths-ignore: ['docs/**', '*.md']
+  workflow_call:
 
 permissions:
   contents: read
@@ -26,7 +28,12 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npx playwright test --grep-invert @real
+      - run: npx playwright test
+      - name: prints e vídeo da página
+        if: ${{ !cancelled() && github.ref == 'refs/heads/work/build' }}
+        run: |
+          command -v ffmpeg || { sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg; }
+          node scripts/gravar-midia.mjs
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -34,5 +41,14 @@ jobs:
           path: |
             test-results/fotos
             test-results/playwright
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && github.ref == 'refs/heads/work/build' }}
+        with:
+          name: midia
+          path: |
+            site/midia/tela-*.png
+            site/midia/demo.*
           if-no-files-found: ignore
           retention-days: 7
