@@ -88,6 +88,7 @@ class MediaRecorder {
   async shuffle() {
     const { page } = this;
     await this.key('embaralhar').click();
+    await expect(this.key('embaralhar')).toHaveAttribute('aria-pressed', 'true');
     const { reference } = await this.order('2', 'card');
     await fetch(`${this.shop}/orders/${reference}/refund`, { method: 'POST', body: JSON.stringify({ amount: 1_500, request_id: 'troca' }) });
     await this.key('relógio').click();
