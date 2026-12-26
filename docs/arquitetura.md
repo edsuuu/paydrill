@@ -76,7 +76,12 @@ php/src/                   biblioteca PHP (Paydrill\), com as mesmas peças, e p
 php/tests/
 examples/loja-ts/  examples/loja-php/
 fixtures/                  vetores de assinatura e de copia e cola
-test/  test-e2e/  scripts/  site/  docs/
+test/  test-e2e/  scripts/  docs/
+scripts/
+  gravar-fita.mjs          sessão de verdade contra examples/loja-ts → site/midia/fita.json e o HTML da fita
+  PrintedTape.mjs          puro: sessão gravada → as linhas impressas em site/index.html
+  gravar-midia.mjs         prints e vídeo da página, só no GitHub Actions
+site/                      página estática, sem build (index.html, style.css, fita.js, fonts/, midia/)
 ```
 
 `package.json` e `composer.json` ficam os dois na raiz: o pacote npm expõe `paydrill` (biblioteca) e `paydrill/server` (simulador no processo), e o Composer carrega `Paydrill\` de `php/src`. Assim um repositório só serve às duas instalações.

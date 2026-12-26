@@ -212,3 +212,19 @@ Não testado neste planejamento: se o Actions está ligado no repositório remot
 
 - Leitor de tela de verdade: há nomes, papéis e o axe, mas ninguém ouviu a página.
 - Aparelho de verdade: as larguras são de janela.
+
+## 26/12/2026, T8 e T9 (página, comunidade, CI e validação)
+
+| Decisão | Alternativa | Motivo |
+|---|---|---|
+| `scripts/gravar-fita.mjs` grava `fita.json` e já imprime as linhas em `site/index.html` | A página buscar o JSON | Sem JavaScript a fita aparece inteira, e aberta do disco também. `test/site/site.test.ts` confere que o HTML é o que está no JSON |
+| Cada cena da fita é uma sessão própria, com semente 42 | Uma sessão longa recortada | O leitor confere cada saldo sem saber o que houve antes |
+| O que a loja fez vem da sonda, lida antes e depois de cada aviso | Escrever à mão | É medida, não texto de propaganda |
+| Na capa, só três tipos de aviso e o pagamento duplicado dentro da janela | Um perfil pronto | Mostra em quatro linhas os três defeitos que o produto provoca |
+| Título da página em Pixelify Sans maior que os 24 px da ficha | 24 px | Em 1440 px o título sumia ao lado da fita |
+| Cores e medidas repetidas em `site/style.css`, com teste de igualdade | Importar `ui/css/tokens.css` | O Pages publica só `site/`; as fontes são cópia pelo mesmo motivo |
+| Endereço da página no teste é interceptado pelo Playwright | Subir um servidor | Nada a manter |
+| `telas.yml` também grava prints e vídeo | Workflow separado | Um navegador só instalado, menos minutos |
+| `ci.yml` chama `telas.yml`, menos em `work/build`, onde ele já roda sozinho | Rodar duas vezes | Repositório privado tem minutos contados |
+| `sem-marca.sh` procura palavra inteira e pula os arquivos de trava | Procurar trecho | Nome curto de marca aparece dentro de palavra comum; as travas trazem endereço de doação das dependências |
+| `NOTICE` entra no pacote npm | Só no repositório | A Apache-2.0 pede que ele acompanhe a distribuição |
