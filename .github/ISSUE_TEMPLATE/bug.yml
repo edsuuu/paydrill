@@ -1,0 +1,21 @@
+name: Defeito
+description: Algo não faz o que devia
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: O que aconteceu e o que você esperava
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Como reproduzir
+      description: O comando com que o simulador subiu, com a semente, e os pedidos feitos. O diário de --journal ajuda; confira antes se ele não traz dado seu em reference ou metadata.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Versões
+      description: A saída de node bin/paydrill.js --version, a versão do Node ou do PHP e o sistema.
+    validations:
+      required: true

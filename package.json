@@ -23,7 +23,8 @@
   "files": [
     "bin/",
     "dist/",
-    "ui/"
+    "ui/",
+    "NOTICE"
   ],
   "scripts": {
     "check": "tsc -p tsconfig.json",

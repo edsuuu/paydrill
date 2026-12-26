@@ -1,0 +1,13 @@
+name: Ideia
+description: Proposta de melhoria
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Que problema você tem hoje
+      description: Se for um erro de pagamento que o paydrill ainda não provoca, conte como ele acontece.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Como imagina a solução
