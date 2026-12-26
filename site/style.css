@@ -296,6 +296,7 @@ h2.head {
 pre {
   padding: 1rem;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   overflow-x: auto;
   background: var(--screen);
   color: var(--screen-text);
