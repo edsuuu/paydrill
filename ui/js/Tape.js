@@ -247,12 +247,13 @@ export class Tape {
           Dom.make('span', { text: Words.money(object.amount) }),
         ),
         Dom.make('p', { class: 'reference', text: object.reference }),
-        Dom.make(
-          'ul',
-          { class: 'stamps' },
-          ...stamps.map((text) => Dom.make('li', { class: 'stamp', text })),
-          isCulprit && Dom.make('li', { class: 'stamp solid', text: `AQUI: ${culprit.message}` }),
-        ),
+        (stamps.length > 0 || isCulprit) &&
+          Dom.make(
+            'ul',
+            { class: 'stamps' },
+            ...stamps.map((text) => Dom.make('li', { class: 'stamp', text })),
+            isCulprit && Dom.make('li', { class: 'stamp solid', text: `AQUI: ${culprit.message}` }),
+          ),
       ),
       Dom.make('div', { class: 'answer' }, ...(all.length === 0 ? [Dom.make('p', { text: 'Nenhum endereço de aviso estava ligado.' })] : shown.flatMap((delivery) => this.answer(delivery, all)))),
     );

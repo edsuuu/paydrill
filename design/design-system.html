@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../ui/css/tape.css">
 <style>
 .ds { max-width: 82rem; margin: 0 auto; padding: 2rem 1rem 5rem; display: grid; gap: 4rem; }
+.ds, .ds > section, .ds > header, .ds-two { grid-template-columns: minmax(0, 1fr); }
 .ds > section, .ds > header { display: grid; gap: 1.25rem; min-width: 0; }
 .ds p { max-width: 42rem; }
 .ds-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
@@ -22,8 +23,8 @@
 .ds summary { min-height: var(--touch); padding: 0.6rem 0; cursor: pointer; width: fit-content; }
 .ds-two { display: grid; gap: 1.5rem; }
 .ds .stage { margin-inline: -1rem; }
-.ds .paper-demo { background: var(--paper); padding: 1rem; width: fit-content; max-width: 100%; }
-@media (min-width: 60rem) { .ds-two { grid-template-columns: 1fr 1fr; } }
+.ds .paper-demo { font: var(--size-print) / 1.4 var(--font-print); background: var(--paper); padding: 1rem; width: fit-content; max-width: 100%; }
+@media (min-width: 60rem) { .ds-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -41,9 +42,9 @@
 
   <section>
     <h2>Letras</h2>
-    <p style="font: 500 var(--size-title) / 1.2 var(--font-screen)">Pixelify Sans 500, 24 px, em título e nas teclas</p>
-    <p style="font: 500 var(--size-screen) / 1.2 var(--font-screen)">Pixelify Sans 500, 16 px, no visor</p>
-    <p class="paper-demo" style="color: var(--ink); font: var(--size-print) / 1.4 var(--font-print)">Departure Mono, 15 px, na fita: ação, três, R$ 49,90</p>
+    <p style="font: 500 var(--size-title) / 1.2 var(--font-screen)">Pixelify Sans 500, 24 px, nos títulos</p>
+    <p style="font: 500 var(--size-screen) / 1.2 var(--font-screen)">Pixelify Sans 500, 16 px, nas palavras do visor</p>
+    <p class="paper-demo" style="color: var(--ink); font: var(--size-print) / 1.4 var(--font-print)">Departure Mono, 15 px, na fita e em todo número: ação, três, R$ 49,90</p>
     <p>Letra do sistema, 16 px, no resto.</p>
   </section>
 
@@ -93,7 +94,7 @@
       <button class="key" type="button" id="reading" aria-pressed="false">Ler por emissão</button>
     </div>
     <div class="stage">
-      <div class="heads"><h3 class="rail-head"><span>emitido</span> <span>entregue</span></h3><span></span><h3>o que o seu sistema respondeu</h3></div>
+      <div class="heads"><h3 class="rail-head"><span>emitido</span> <span>entregue</span></h3><span></span><h3>o seu sistema</h3></div>
       <div class="slot"></div>
       <div class="feed"><div class="lines"><svg class="rail" id="rail" aria-hidden="true"></svg><ol id="lines"></ol></div></div>
       <div class="tear"></div>
@@ -124,7 +125,7 @@
       <fieldset class="pick half"><legend>Como o cliente paga</legend><label><input type="radio" name="m" checked>Pix</label><label><input type="radio" name="m">Cartão</label><label><input type="checkbox" checked>Marcado</label></fieldset>
       <div class="header-row"><label class="field"><span>Nome do cabeçalho</span><input value="Authorization"></label><label class="field"><span>Valor, que não aparece de volta</span><input type="password" value="exemplo"></label><button class="key icon-only" type="button" aria-label="Tirar"><span class="icon icon-trash-2" aria-hidden="true"></span></button></div>
       <p class="said">Cobrança de R$ 49,90 criada para pedido-1.</p>
-      <p class="said wrong">escreva o valor assim: 49,90.</p>
+      <p class="said wrong">Não deu: escreva o valor assim: 49,90.</p>
     </form>
   </section>
 

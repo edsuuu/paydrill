@@ -199,6 +199,7 @@ Não testado neste planejamento: se o Actions está ligado no repositório remot
 | Classes além da lista: `Attack`, `AttackStage`, `Preflight`, `AppClient`, `Inconclusive` | Tudo no `AttackRunner` | Uma classe por arquivo; o runner passaria de 500 linhas |
 | A tela segue a ficha de design do programa, e não a "Direção visual" do plano | O plano | A ficha é posterior e mais específica: cores, medidas, teclas no alto e resposta do app à direita |
 | O ponto do meio da faixa (`SIMULAÇÃO · nenhum...`) virou frases separadas | Manter | Lê melhor e quebra direito em 320 px |
+| Números do visor e das teclas em Departure Mono, e não em Pixelify Sans | Pixelify em tudo, como na ficha | Visto na foto: o 5 da Pixelify se lê como S, e o relógio mostrava "1S/01" |
 | A tela nunca mostra a `api_key` | Pôr no comando do autoteste | Foto de tela não vaza nada; o comando usa `$PAYDRILL_API_KEY` |
 | Fita, trilho e painéis em JavaScript puro com `textContent` | Biblioteca | Nada a compilar e nenhum texto vira HTML |
 | Classes de tela além da lista: `Dom`, `Words`, `ConnectPanel`, `SelfTest` | Repetir em cada painel | Montagem de elemento e tradução de termo num lugar só; sem ligar o endereço de aviso pela tela, a fita fica sem respostas |

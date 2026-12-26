@@ -40,7 +40,7 @@ export class Dom {
   }
 
   static say(element, text, isWrong = false) {
-    element.textContent = text;
+    element.textContent = isWrong ? `Não deu: ${text}` : text;
     element.classList.toggle('wrong', isWrong);
   }
 }

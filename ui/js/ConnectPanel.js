@@ -16,7 +16,7 @@ export class ConnectPanel {
     this.shown = seen;
     this.said = Dom.make('p', { class: 'said', role: 'status', hidden: true });
     this.host.replaceChildren(
-      Dom.make('h2', { text: 'o que o seu sistema respondeu' }),
+      Dom.make('h2', { text: 'o seu sistema' }),
       ...(endpoints.length === 0 ? [this.form()] : endpoints.map((endpoint) => this.endpoint(endpoint))),
       this.said,
     );

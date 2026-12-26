@@ -242,7 +242,13 @@
 }
 
 .selftest .paper {
-  padding: 1.5rem 1rem 1rem;
+  padding: 1.5rem 1rem 2rem;
+  border-bottom: 0;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 0.625rem 100%;
+}
+
+.feed:has(> .selftest:not([hidden])) + .tear {
+  display: none;
 }
 
 .selftest h2 {

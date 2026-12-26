@@ -25,7 +25,7 @@ export class Stage {
   }
 
   async start(options: StartOptions = {}): Promise<void> {
-    this.simulator = await Simulator.start({ port: PORTS, seed: 42, clock: 'manual', start: '2026-01-15T14:02:05Z', ...options });
+    this.simulator = await Simulator.start({ port: PORTS, seed: 42, start: '2026-01-15T14:02:05Z', ...options });
   }
 
   /** Sobe tudo, com um app ouvindo os avisos, e espera a tela conectar. */
@@ -76,7 +76,14 @@ export class Stage {
 
   /** Espera o app responder a tudo que já saiu, para a próxima ação encontrar a fita parada. */
   async answered(): Promise<void> {
-    await expect.poll(() => this.simulator.deliveries.unanswered().length).toBe(0);
+    await expect.poll(() => this.waiting()).toBe(0);
+  }
+
+  private waiting(): number {
+    const { tape } = this.simulator.kernel;
+    const last = new Map(tape.after(0, Infinity).flatMap((line) => (line.kind === 'delivery' ? [[`${line.delivery.id}:${line.delivery.attempt}`, line.delivery]] : [])));
+    const now = this.simulator.kernel.now();
+    return [...last.values()].filter(({ state, due_at: due }) => state === 'sent' || (state === 'planned' && Date.parse(due) <= now)).length;
   }
 
   static report(name: 'achado' | 'limpo' | 'inconclusivo'): AttackReport {

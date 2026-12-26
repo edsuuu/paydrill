@@ -486,7 +486,7 @@ Vale a ficha `paydrill` do guia de design do programa, posterior a este plano. O
 - **Ataque:** a fenda e o visor mudam de cor e o visor escreve "ataque". No achado, as linhas culpadas ficam marcadas na fita.
 - **Faixa fixa** no alto, com SIMULAÇÃO, semente e endereço.
 - **Estados:** autoteste da impressora (vazia), fita em branco (carregando), tarja "sem conexão" com controles travados, 500 linhas mais novas e botão para as anteriores, texto longo que quebra.
-- **Letras:** Pixelify Sans 500 no visor e nos títulos (16 e 24 px), Departure Mono 15 px na fita, letra do sistema no resto. A partir de 1680 px tudo cresce junto.
+- **Letras:** Pixelify Sans 500 nas palavras do visor e nos títulos (16 e 24 px), Departure Mono 15 px na fita e em todo número, letra do sistema no resto. A partir de 1680 px tudo cresce junto.
 - **Movimento reduzido:** nada anima.
 
 Os tokens ficam só em `ui/css/tokens.css`, e `test/ui/tokens.test.ts` calcula o contraste de cada par nos dois temas. `--line`, da ficha, não chega a 3:1: serve para divisória, e a borda de campo usa `--field-line`.

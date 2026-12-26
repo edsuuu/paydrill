@@ -38,10 +38,11 @@ test('advance_clock_with_keyboard', async ({ stage }) => {
   await keyboard.digit('5');
   const before = stage.simulator.kernel.now();
   await keyboard.press(stage.page.getByRole('button', { name: '+1 dia' }));
-  await expect.poll(() => stage.simulator.kernel.now() - before).toBe(86_400_000);
+  await expect.poll(() => stage.simulator.kernel.now() - before).toBeGreaterThanOrEqual(86_400_000);
   await expect(stage.page.locator('#screen time')).toContainText('16/01/2026');
-  await keyboard.press(stage.page.getByRole('button', { name: 'Soltar' }));
-  await expect(stage.page.locator('#mode')).toHaveText('andando');
+  await keyboard.press(stage.page.getByRole('button', { name: 'Congelar' }));
+  await expect(stage.page.locator('#mode')).toHaveText('congelado');
+  await expect(stage.page.getByRole('button', { name: 'Soltar' })).toBeVisible();
 });
 
 test('change_profile_with_keyboard', async ({ stage }) => {
@@ -54,7 +55,7 @@ test('change_profile_with_keyboard', async ({ stage }) => {
   await expect(stage.key('embaralhar')).toHaveAttribute('aria-pressed', 'true');
   await expect(stage.key('duplicar')).toHaveAttribute('aria-pressed', 'false');
 
-  const select = stage.page.getByLabel('avisos', { exact: true });
+  const select = stage.page.locator('#screen select');
   await expect(select.locator('option:not([hidden])')).toHaveCount(6);
   await select.selectOption('nunca');
   await expect.poll(() => stage.simulator.deliveries.profile.drop).toBe(1);

@@ -44,7 +44,8 @@ export class ClockPanel {
     this.readAt = performance.now();
     this.mode.textContent = clock.mode === 'auto' ? 'andando' : 'congelado';
     this.freezer.textContent = clock.mode === 'auto' ? 'Congelar' : 'Soltar';
-    this.next.textContent = clock.next_timer_at === null ? 'Nada marcado para vencer.' : `O próximo vencimento é ${Words.moment(clock.next_timer_at)}. Avançar até lá dispara o que estiver marcado.`;
+    const next = clock.next_timer_at === null ? 'Nada marcado para acontecer.' : `Próximo acontecimento: ${Words.moment(clock.next_timer_at)}.`;
+    this.next.textContent = clock.mode === 'auto' ? next : `${next} Com o relógio congelado, os avisos só saem quando você avança.`;
     this.tick();
   }
 

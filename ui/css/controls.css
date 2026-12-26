@@ -35,8 +35,8 @@
 }
 
 .keys {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
@@ -58,16 +58,11 @@
 }
 
 .keys .key {
-  grid-column: span 2;
-  padding-inline: 0.25rem;
-}
-
-.keys .key:nth-child(n + 4) {
-  grid-column: span 3;
+  flex: 1 0 auto;
 }
 
 .key b {
-  font: 500 var(--size-title) / 1 var(--font-screen);
+  font: 1.25rem / 1 var(--font-print);
   color: var(--accent);
 }
 
@@ -126,8 +121,7 @@
 }
 
 .screen time {
-  font-size: var(--size-title);
-  font-variant-numeric: tabular-nums;
+  font: 1.25rem / 1.2 var(--font-print);
 }
 
 .screen label {
@@ -138,6 +132,7 @@
 }
 
 .screen select {
+  width: 10rem;
   min-height: var(--touch);
   padding: 0 0.5rem;
   border: 1px solid var(--screen-text);
@@ -156,6 +151,7 @@
 }
 
 .attacking .screen select {
+  width: 10rem;
   background: var(--screen-text);
   border-color: var(--screen);
   color: var(--screen);
@@ -244,9 +240,9 @@
   overflow-wrap: anywhere;
 }
 
-.said.wrong::before {
-  content: 'Não deu: ';
-  font-weight: 700;
+.said.wrong {
+  padding-left: 0.75rem;
+  border-left: 4px solid currentColor;
 }
 
 .notice {
@@ -437,13 +433,8 @@
     grid-row: 2;
   }
 
-  .keys {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
   .keys .key {
-    padding-inline: 1rem;
+    flex: 0 0 auto;
   }
 
   .drawer {
