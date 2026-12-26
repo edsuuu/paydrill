@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Paydrill\Tests\Laravel;
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\PackageManifest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -25,10 +26,24 @@ final class PackageTest extends LaravelTestCase
         Route::get('/sonda', fn (Request $request) => Paydrill::probe($request, fn (): array => ['credited' => 1990, 'refunded' => 0]));
     }
 
+    /**
+     * Roda a descoberta do próprio Laravel sobre um projeto que tem só este pacote instalado.
+     */
     public function test_provider_is_discovered(): void
     {
+        $files = new Filesystem;
+        $project = sys_get_temp_dir().'/paydrill-'.bin2hex(random_bytes(6));
+        $files->makeDirectory("{$project}/vendor/composer", recursive: true);
+        try {
+            $files->put("{$project}/composer.json", '{}');
+            $files->put("{$project}/vendor/composer/installed.json", json_encode(['packages' => [self::composer()]], JSON_THROW_ON_ERROR));
+            $manifest = new PackageManifest($files, $project, "{$project}/packages.php");
+            $this->assertSame([PaydrillServiceProvider::class], $manifest->providers());
+            $this->assertSame(['Paydrill' => Paydrill::class], $manifest->aliases());
+        } finally {
+            $files->deleteDirectory($project);
+        }
         $this->assertTrue($this->app->providerIsLoaded(PaydrillServiceProvider::class));
-        $this->assertArrayHasKey('Paydrill', $this->app->make(PackageManifest::class)->aliases());
     }
 
     public function test_config_reads_env(): void

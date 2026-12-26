@@ -18,7 +18,8 @@ stop() {
     wait "$SERVE" 2>/dev/null || true
     SERVE=
 }
-trap 'stop; rm -f "$LOG"' EXIT
+# O testbench deixa o testbench.yaml em cache dentro de vendor/, e os testes o leriam.
+trap 'stop; rm -f "$LOG"; vendor/bin/testbench package:purge-skeleton >/dev/null' EXIT
 trap 'exit 1' INT TERM
 
 measure() {
