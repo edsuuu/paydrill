@@ -21,8 +21,9 @@
         </testsuite>
     </testsuites>
     <php>
-        <env name="DB_CONNECTION" value="testing"/>
-        <env name="PAYDRILL_WEBHOOK_SECRET" value="whsec_sim_phpunit"/>
-        <env name="PAYDRILL_ATTACK_TOKEN" value="token-de-teste"/>
+        <server name="DB_CONNECTION" value="testing"/>
+        <server name="PAYDRILL_URL" value="http://127.0.0.1:4490"/>
+        <server name="PAYDRILL_WEBHOOK_SECRET" value="whsec_sim_phpunit"/>
+        <server name="PAYDRILL_ATTACK_TOKEN" value="token-de-teste"/>
     </php>
 </phpunit>
