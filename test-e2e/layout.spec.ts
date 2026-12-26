@@ -23,6 +23,9 @@ const serveDesign = async (): Promise<Server> => {
 
 const photo = async (page: Page, name: string, fullPage = true): Promise<void> => {
   const { name: browser } = test.info().project;
+  if (fullPage) {
+    await page.evaluate(() => scrollTo(0, 0));
+  }
   await page.screenshot({ path: `test-results/fotos/${browser}/${name}.png`, fullPage });
 };
 
@@ -61,11 +64,15 @@ for (const width of WIDTHS) {
     await expect(page.locator('.culprit')).toHaveCount(1);
     await expectNoSideScroll(page);
     await photo(page, `achado-${width}`);
+    stage.simulator.kernel.apply('attack.note', { attack_id: 'foto', attack: 'aviso-duplicado', round: 1, message: 'nada em dobro' });
+    await expect(page.locator('.aside', { hasText: 'nada em dobro' })).toBeVisible();
     await stage.key('atacar').click();
 
     stage.pix('pedido-12');
+    await expect(stage.lines.first()).toContainText('pedido-12');
     await stage.lines.first().locator('.what').click();
     await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByRole('dialog')).toContainText('Segunda via de pedido-12');
     await photo(page, `segunda-via-${width}`, false);
   });
 }

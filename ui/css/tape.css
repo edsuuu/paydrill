@@ -7,7 +7,7 @@
 .heads {
   display: grid;
   gap: 0.75rem;
-  max-width: 82rem;
+  max-width: 90rem;
   margin: 0 auto;
   padding: 0.5rem 1rem 1rem;
 }
@@ -47,12 +47,14 @@
 
 .endpoint {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
 }
 
 .connect code {
+  flex: 1 1 11rem;
   font: var(--size-print) / 1.4 var(--font-print);
   overflow-wrap: anywhere;
 }
@@ -76,7 +78,7 @@
 
 .feed {
   position: relative;
-  max-width: 82rem;
+  max-width: 90rem;
   margin: -0.4375rem auto 0;
   padding: 0 1rem;
   overflow: clip;
@@ -159,6 +161,10 @@
   background: var(--paper-picked);
 }
 
+.what span {
+  margin-left: auto;
+}
+
 .stamps {
   display: flex;
   flex-wrap: wrap;
@@ -227,10 +233,20 @@
   box-shadow: inset 6px 0 0 var(--ink);
 }
 
+.lines .entry:last-child > :is(.paper, .answer) {
+  border-bottom-color: transparent;
+}
+
 .tear {
-  height: 0.625rem;
   max-width: var(--tape);
   margin: 0 auto;
+  filter: drop-shadow(0 2px 0 var(--paper-outline));
+}
+
+.tear::before {
+  content: '';
+  display: block;
+  height: 0.625rem;
   background: var(--paper);
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 0.625rem 100%;
 }
@@ -242,9 +258,12 @@
 }
 
 .selftest .paper {
-  padding: 1.5rem 1rem 2rem;
+  padding: 1.5rem 1rem 1rem;
   border-bottom: 0;
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 0.625rem 100%;
+}
+
+.selftest .tear {
+  max-width: none;
 }
 
 .feed:has(> .selftest:not([hidden])) + .tear {
@@ -387,6 +406,10 @@
     color: var(--text-soft);
   }
 
+  .selftest .slip {
+    grid-column: 2;
+  }
+
   .selftest .side {
     grid-column: 3;
   }
@@ -397,7 +420,7 @@
     padding-inline: 0.75rem;
   }
 
-  .tear {
+  .stage > .tear {
     max-width: calc(100% - 1.5rem);
   }
 

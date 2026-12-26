@@ -25,7 +25,7 @@
 .machine {
   display: grid;
   gap: 1rem;
-  max-width: 82rem;
+  max-width: 90rem;
   margin: 0 auto;
   padding: 1rem;
 }
@@ -74,8 +74,7 @@
 .key[aria-pressed='true'],
 .key[aria-expanded='true'] {
   border-bottom-width: 1px;
-  margin-top: calc(var(--key-drop) - 1px);
-  min-height: calc(var(--touch) - var(--key-drop) + 1px);
+  transform: translateY(calc(var(--key-drop) - 1px));
 }
 
 .key[aria-pressed='true'],
@@ -93,6 +92,7 @@
 }
 
 .key.icon-only {
+  flex: none;
   padding: 0;
   width: var(--touch);
 }
@@ -158,7 +158,7 @@
 }
 
 .drawer {
-  max-width: 82rem;
+  max-width: 90rem;
   margin: 0 auto;
   padding: 0 1rem 1.5rem;
 }
@@ -170,7 +170,7 @@
 .form {
   display: grid;
   gap: 1rem;
-  align-items: end;
+  align-items: start;
 }
 
 .form .row {
@@ -236,7 +236,6 @@
 }
 
 .said {
-  min-height: 1.45em;
   overflow-wrap: anywhere;
 }
 
@@ -246,7 +245,7 @@
 }
 
 .notice {
-  max-width: 82rem;
+  max-width: 90rem;
   margin: 0 auto;
   padding: 0 1rem;
 }
@@ -335,6 +334,16 @@
   gap: 1rem;
 }
 
+.receipt section {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.receipt .steps {
+  width: 100%;
+}
+
 .receipt h2 {
   overflow-wrap: anywhere;
 }
@@ -359,7 +368,7 @@
   width: 12rem;
   max-width: 100%;
   height: auto;
-  margin: 0 auto;
+  justify-self: center;
 }
 
 .receipt .copy {
@@ -369,7 +378,6 @@
 }
 
 .receipt h3 {
-  margin-bottom: 0.5rem;
   font-size: var(--size-screen);
 }
 
@@ -456,7 +464,7 @@
   }
 }
 
-@media (min-width: 72rem) {
+@media (min-width: 86rem) {
   .machine {
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
