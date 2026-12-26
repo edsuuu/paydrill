@@ -295,6 +295,7 @@ h2.head {
 
 pre {
   padding: 1rem;
+  white-space: pre-wrap;
   overflow-x: auto;
   background: var(--screen);
   color: var(--screen-text);
@@ -348,6 +349,7 @@ figcaption {
 }
 
 .answer small {
+  white-space: nowrap;
   color: var(--text-soft);
   font: var(--size-print) / 1.4 var(--font-print);
 }
@@ -616,6 +618,11 @@ footer a {
     background:
       linear-gradient(var(--paper), var(--paper)) center / calc(var(--tape) - 4px) 100% no-repeat,
       linear-gradient(var(--paper-edge), var(--paper-edge)) center / var(--tape) 100% no-repeat;
+  }
+
+  /* Altura quebrada deixava um risco na emenda entre duas seções. */
+  .act + .act {
+    margin-top: -1px;
   }
 
   .act > .paper,
