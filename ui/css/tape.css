@@ -270,6 +270,11 @@
   display: none;
 }
 
+/* Sai no mesmo quadro em que a primeira linha entra: se esperasse o estado, a linha pularia debaixo do clique. */
+.feed:has(#lines > li) > :is(.blank, .selftest) {
+  display: none;
+}
+
 .selftest h2 {
   font-size: var(--size-title);
   margin-bottom: 0.75rem;
