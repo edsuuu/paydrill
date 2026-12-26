@@ -78,7 +78,7 @@ Na fita, `charge.paid` com status 200 e a resposta `{"received":true}`. O ataque
 | 21 | `node scripts/prova-pacote.mjs` | Passou. `PACOTE OK`, por `npm pack` e por `git+file://` |
 | 22 | `composer test`; `php scripts/prova-composer.php` | Passou depois da correção abaixo. 33 testes com 161 conferências; `COMPOSER OK` |
 | 23 | Os comandos da seção anterior; `sh examples/loja-php/prova.sh` | Passou. Crédito de 4990 no banco; `LOJA-PHP OK`. Quem seguiu o guia foi quem o escreveu |
-| 24 | `telas.yml`, execução 51895404796, commit `f08cb14` | Parcial. 105 testes passam em Chromium, Firefox e WebKit, e `ui/` e `src/` não mudaram depois. **Não testado:** o ataque contra a `loja-ts` pela tela (`attack-real.spec.ts`) |
+| 24 | `telas.yml`, execução 51895404796, commit `f08cb14` | Parcial. 105 testes passam em Chromium, Firefox e WebKit, e `src/` não mudou depois. Em `ui/` mudou só o valor da linha "cobrança estornada" (commit `89e4ee3`), com teste em `test/ui/tokens.test.ts` e sem foto nova. **Não testado:** o ataque contra a `loja-ts` pela tela (`attack-real.spec.ts`) |
 | 25 | `telas.yml`, execução 51895404796, `test-e2e/escape.spec.ts` | Passou nos três navegadores, na mesma execução |
 | 26 | `sh scripts/ci.sh`; `ls` dos arquivos; `grep -c '^- \[ \]' docs/primeiras-tarefas.md` | Passou. `CI OK`; todos os arquivos existem; 9 tarefas |
 | 27 | T `test/site/site.test.ts` | Incompleto. A fita da página é a de `site/midia/fita.json`, as cores são as da tela e os caminhos existem: 3 de 3. **Faltam** os quatro prints e o vídeo, e a página nunca foi aberta num navegador |
@@ -89,8 +89,8 @@ Na fita, `charge.paid` com status 200 e a resposta `{"received":true}`. O ataque
 
 ## O que não foi testado
 
-- **Página num navegador, ataque de verdade pela tela, prints e vídeo.** O GitHub Actions não começou o trabalho (execuções 51897080636 e 51903115057): a conta está com pagamento recusado ou no limite de gasto. Os passos para terminar estão em [provas/T8.md](provas/T8.md).
-- **`ci.yml` e `pages.yml`:** nunca rodaram. Node 26 só apareceria ali.
+- **Página num navegador, ataque de verdade pela tela, prints e vídeo.** O GitHub Actions não começou o trabalho (execuções 51897080636, 51903115057 e 51905156300): a conta está com pagamento recusado ou no limite de gasto. Os passos para terminar estão em [provas/T8.md](provas/T8.md).
+- **`ci.yml` e `pages.yml`:** nunca rodaram (a última recusa do `ci.yml` é a 51905156392). Em Node 26.15.1, `npm run check`, `npm test` e `npm run build` passaram neste Mac; em Linux, não foram testados.
 - **GitHub Pages:** não ativado, nada publicado.
 - **npm e Packagist:** o pacote não foi publicado. A instalação foi provada pelo arquivo do `npm pack`, por `git+file://` e por repositório `path`.
 - **PHP diferente de 8.4 e Laravel diferente de 13.**
