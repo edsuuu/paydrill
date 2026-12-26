@@ -1,0 +1,398 @@
+{
+  "app": "examples/loja-ts",
+  "scenes": {
+    "capa": {
+      "events": [
+        "charge.created",
+        "charge.paid",
+        "refund.succeeded"
+      ],
+      "profile": "fora-de-ordem, com duplicado só no pagamento",
+      "seed": 42,
+      "hash": "598e49c50277196063952a0fc4d1633c0fab93644a795e091da1f64e763cd6e9",
+      "balance": {
+        "provider": 2990,
+        "shop": 2990
+      },
+      "rows": [
+        {
+          "sequence": 3,
+          "type": "refund.succeeded",
+          "amount": 2000,
+          "at": "2026-01-15T14:02:08.000Z",
+          "anomalies": [
+            "reordered"
+          ],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 2000
+          }
+        },
+        {
+          "sequence": 2,
+          "type": "charge.paid",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:07.000Z",
+          "anomalies": [
+            "reordered"
+          ],
+          "status": 200,
+          "effect": {
+            "credited": 4990,
+            "refunded": 0
+          }
+        },
+        {
+          "sequence": 2,
+          "type": "charge.paid",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:07.000Z",
+          "anomalies": [
+            "duplicate",
+            "reordered"
+          ],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        },
+        {
+          "sequence": 1,
+          "type": "charge.created",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:05.000Z",
+          "anomalies": [
+            "reordered"
+          ],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        }
+      ]
+    },
+    "cobranca": {
+      "profile": "ordenado",
+      "seed": 42,
+      "hash": "8e0721c1973a0fbe76da03196bc16e7a9860dcf81a2fcbe70054eb0be45fe2cb",
+      "balance": {
+        "provider": 4990,
+        "shop": 4990
+      },
+      "rows": [
+        {
+          "sequence": 1,
+          "type": "charge.created",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:05.000Z",
+          "anomalies": [],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        },
+        {
+          "sequence": 2,
+          "type": "charge.paid",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:09.000Z",
+          "anomalies": [],
+          "status": 200,
+          "effect": {
+            "credited": 4990,
+            "refunded": 0
+          }
+        }
+      ]
+    },
+    "duplicado": {
+      "profile": "duplicado",
+      "seed": 42,
+      "hash": "3bf9ac2cd02905ee52edbdb562d1fbe4bc9dc70819b38c6f4e187e7ea7e099fd",
+      "balance": {
+        "provider": 4990,
+        "shop": 4990
+      },
+      "rows": [
+        {
+          "sequence": 1,
+          "type": "charge.created",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:05.000Z",
+          "anomalies": [],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        },
+        {
+          "sequence": 1,
+          "type": "charge.created",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:05.000Z",
+          "anomalies": [
+            "duplicate"
+          ],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        },
+        {
+          "sequence": 2,
+          "type": "charge.paid",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:09.000Z",
+          "anomalies": [],
+          "status": 200,
+          "effect": {
+            "credited": 4990,
+            "refunded": 0
+          }
+        },
+        {
+          "sequence": 2,
+          "type": "charge.paid",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:09.000Z",
+          "anomalies": [
+            "duplicate"
+          ],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        }
+      ]
+    },
+    "fora-de-ordem": {
+      "profile": "fora-de-ordem",
+      "seed": 42,
+      "hash": "bbd9d02b9a279b110b08e6c763dcf7e2bfa2615cd67c774e9005e86b31a4ee6b",
+      "balance": {
+        "provider": 3490,
+        "shop": 3490
+      },
+      "rows": [
+        {
+          "sequence": 4,
+          "type": "charge.refunded",
+          "amount": 1500,
+          "at": "2026-01-15T14:02:07.000Z",
+          "anomalies": [
+            "reordered"
+          ],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        },
+        {
+          "sequence": 3,
+          "type": "refund.succeeded",
+          "amount": 1500,
+          "at": "2026-01-15T14:02:07.000Z",
+          "anomalies": [
+            "reordered"
+          ],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 1500
+          }
+        },
+        {
+          "sequence": 2,
+          "type": "charge.paid",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:05.000Z",
+          "anomalies": [
+            "reordered"
+          ],
+          "status": 200,
+          "effect": {
+            "credited": 4990,
+            "refunded": 0
+          }
+        },
+        {
+          "sequence": 1,
+          "type": "charge.created",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:05.000Z",
+          "anomalies": [
+            "reordered"
+          ],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        }
+      ]
+    },
+    "relogio": {
+      "profile": "ordenado",
+      "seed": 42,
+      "hash": "28ee3c4d85d875fdf9947ee10db57ec243dfb761bf0cf4bf407123aa9f10b545",
+      "rows": [
+        {
+          "sequence": 1,
+          "type": "charge.created",
+          "amount": 4990,
+          "at": "2026-01-15T14:02:05.000Z",
+          "anomalies": [],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        },
+        {
+          "at": "2026-01-15T14:02:05.000Z",
+          "clock": "2026-01-15T14:32:05.000Z"
+        },
+        {
+          "sequence": 2,
+          "type": "charge.expired",
+          "amount": 4990,
+          "at": "2026-01-15T14:32:05.000Z",
+          "anomalies": [],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        },
+        {
+          "sequence": 3,
+          "type": "charge.created",
+          "amount": 12900,
+          "at": "2026-01-15T14:32:05.000Z",
+          "anomalies": [],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        },
+        {
+          "sequence": 4,
+          "type": "charge.paid",
+          "amount": 12900,
+          "at": "2026-01-15T14:32:05.000Z",
+          "anomalies": [],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        },
+        {
+          "at": "2026-01-15T14:32:05.000Z",
+          "clock": "2026-01-22T14:32:05.000Z"
+        },
+        {
+          "sequence": 5,
+          "type": "dispute.opened",
+          "amount": 12900,
+          "at": "2026-01-22T14:32:05.000Z",
+          "anomalies": [],
+          "status": 200,
+          "effect": {
+            "credited": 0,
+            "refunded": 0
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "ataque-achado": {
+      "env": "com BUG=credito",
+      "exit_code": 1,
+      "verdict": "O app creditou 8 vezes no pedido pedido-run_3gmfs4nbnes (aviso-duplicado, rodada 1). Achados: 30.",
+      "rounds": 30,
+      "parallel": 8,
+      "notes": [
+        "aviso-duplicado 1: creditou 8 vezes",
+        "aviso-duplicado 2: creditou 8 vezes",
+        "aviso-duplicado 3: creditou 8 vezes",
+        "aviso-duplicado 4: creditou 8 vezes",
+        "aviso-duplicado 5: creditou 7 vezes",
+        "aviso-duplicado 6: creditou 8 vezes",
+        "aviso-duplicado 7: creditou 8 vezes",
+        "aviso-duplicado 8: creditou 6 vezes",
+        "aviso-duplicado 9: creditou 8 vezes",
+        "aviso-duplicado 10: creditou 8 vezes",
+        "aviso-duplicado 11: creditou 8 vezes",
+        "aviso-duplicado 12: creditou 8 vezes",
+        "aviso-duplicado 13: creditou 8 vezes",
+        "aviso-duplicado 14: creditou 8 vezes",
+        "aviso-duplicado 15: creditou 6 vezes",
+        "aviso-duplicado 16: creditou 8 vezes",
+        "aviso-duplicado 17: creditou 8 vezes",
+        "aviso-duplicado 18: creditou 5 vezes",
+        "aviso-duplicado 19: creditou 8 vezes",
+        "aviso-duplicado 20: creditou 6 vezes",
+        "aviso-duplicado 21: creditou 6 vezes",
+        "aviso-duplicado 22: creditou 4 vezes",
+        "aviso-duplicado 23: creditou 5 vezes",
+        "aviso-duplicado 24: creditou 8 vezes",
+        "aviso-duplicado 25: creditou 8 vezes",
+        "aviso-duplicado 26: creditou 8 vezes",
+        "aviso-duplicado 27: creditou 8 vezes",
+        "aviso-duplicado 28: creditou 8 vezes",
+        "aviso-duplicado 29: creditou 8 vezes",
+        "aviso-duplicado 30: creditou 7 vezes"
+      ]
+    },
+    "ataque-limpo": {
+      "env": "corrigida",
+      "exit_code": 0,
+      "verdict": "Nenhuma duplicidade em 30 rodadas de cada ataque.",
+      "rounds": 30,
+      "parallel": 8,
+      "notes": [
+        "aviso-duplicado 1: nada em dobro",
+        "aviso-duplicado 2: nada em dobro",
+        "aviso-duplicado 3: nada em dobro",
+        "aviso-duplicado 4: nada em dobro",
+        "aviso-duplicado 5: nada em dobro",
+        "aviso-duplicado 6: nada em dobro",
+        "aviso-duplicado 7: nada em dobro",
+        "aviso-duplicado 8: nada em dobro",
+        "aviso-duplicado 9: nada em dobro",
+        "aviso-duplicado 10: nada em dobro",
+        "aviso-duplicado 11: nada em dobro",
+        "aviso-duplicado 12: nada em dobro",
+        "aviso-duplicado 13: nada em dobro",
+        "aviso-duplicado 14: nada em dobro",
+        "aviso-duplicado 15: nada em dobro",
+        "aviso-duplicado 16: nada em dobro",
+        "aviso-duplicado 17: nada em dobro",
+        "aviso-duplicado 18: nada em dobro",
+        "aviso-duplicado 19: nada em dobro",
+        "aviso-duplicado 20: nada em dobro",
+        "aviso-duplicado 21: nada em dobro",
+        "aviso-duplicado 22: nada em dobro",
+        "aviso-duplicado 23: nada em dobro",
+        "aviso-duplicado 24: nada em dobro",
+        "aviso-duplicado 25: nada em dobro",
+        "aviso-duplicado 26: nada em dobro",
+        "aviso-duplicado 27: nada em dobro",
+        "aviso-duplicado 28: nada em dobro",
+        "aviso-duplicado 29: nada em dobro",
+        "aviso-duplicado 30: nada em dobro"
+      ]
+    }
+  }
+}

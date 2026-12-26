@@ -1,0 +1,294 @@
+<!doctype html>
+<!-- Para ver com fontes, ícones e a fita viva: python3 -m http.server 4495 --bind 127.0.0.1 na raiz do projeto e http://127.0.0.1:4495/design/design-system.html -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paydrill, sistema de design</title>
+<link rel="icon" href="../ui/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../ui/css/tokens.css">
+<link rel="stylesheet" href="../ui/css/base.css">
+<link rel="stylesheet" href="../ui/css/controls.css">
+<link rel="stylesheet" href="../ui/css/tape.css">
+<style>
+.ds { max-width: 82rem; margin: 0 auto; padding: 2rem 1rem 5rem; display: grid; gap: 4rem; }
+.ds, .ds > section, .ds > header, .ds-two { grid-template-columns: minmax(0, 1fr); }
+.ds > section, .ds > header { display: grid; gap: 1.25rem; min-width: 0; }
+.ds p { max-width: 42rem; }
+.ds-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1rem; }
+.ds-swatches i { display: block; height: 4rem; border: 1px solid var(--field-line); }
+.ds-swatches code, .ds pre { font: var(--size-print) / 1.4 var(--font-print); overflow-wrap: anywhere; }
+.ds pre { margin: 0.5rem 0 0; padding: 1rem; white-space: pre-wrap; background: var(--screen); color: var(--screen-text); }
+.ds summary { min-height: var(--touch); padding: 0.6rem 0; cursor: pointer; width: fit-content; }
+.ds-two { display: grid; gap: 1.5rem; }
+.ds .stage { margin-inline: -1rem; }
+.ds .paper-demo { font: var(--size-print) / 1.4 var(--font-print); background: var(--paper); padding: 1rem; width: fit-content; max-width: 100%; }
+@media (min-width: 60rem) { .ds-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="ds">
+  <header>
+    <h1>paydrill, sistema de design</h1>
+    <p>Fita de maquininha: um balcão preto, uma fita térmica estreita saindo de uma fenda e um trilho que mostra a ordem certa. Tudo aqui usa o mesmo CSS e as mesmas classes da tela. O tema segue o do computador.</p>
+    <p class="offline" id="from-file" hidden>Aberto direto do disco, o navegador bloqueia fontes, ícones e a fita viva. Sirva a pasta: python3 -m http.server 4495 --bind 127.0.0.1</p>
+  </header>
+
+  <section>
+    <h2>Cores</h2>
+    <div class="ds-swatches" id="colors"></div>
+  </section>
+
+  <section>
+    <h2>Letras</h2>
+    <p style="font: 500 var(--size-title) / 1.2 var(--font-screen)">Pixelify Sans nos títulos, só em palavras</p>
+    <p style="font: 500 var(--size-screen) / 1.2 var(--font-screen)">Pixelify Sans nas palavras do visor</p>
+    <p class="paper-demo" style="color: var(--ink); font: var(--size-print) / 1.4 var(--font-print)">Departure Mono, 15 px, na fita e em todo número: ação, três, R$ 49,90</p>
+    <p>Letra do sistema, 16 px, no resto.</p>
+  </section>
+
+  <section>
+    <h2>Teclas</h2>
+    <p>A borda de baixo tem 3 px e some quando a tecla está apertada. Altura mínima de 44 px.</p>
+    <div class="ds-row" data-code>
+      <button class="key" type="button"><b>1</b> normal</button>
+      <button class="key" type="button" aria-pressed="true"><b>2</b> ligada</button>
+      <button class="key" type="button" aria-expanded="true"><b>4</b> aberta</button>
+      <button class="key" type="button" disabled><b>5</b> travada</button>
+      <button class="key main" type="button">Principal</button>
+      <button class="key" type="button"><span class="icon icon-download" aria-hidden="true"></span>Com ícone</button>
+      <button class="key icon-only" type="button" aria-label="Fechar"><span class="icon icon-x" aria-hidden="true"></span></button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ícones</h2>
+    <div class="ds-row" data-code>
+      <span class="icon icon-x"></span><span class="icon icon-copy"></span><span class="icon icon-download"></span><span class="icon icon-plus"></span><span class="icon icon-trash-2"></span><span class="icon icon-rotate-cw"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Visor e fenda</h2>
+    <div class="ds-two">
+      <div data-code>
+        <div class="screen"><time>15/01/2026 11:02:05</time><span>congelado</span><label>avisos <select><option>em ordem</option></select></label></div>
+        <p></p>
+        <div class="slot"></div>
+      </div>
+      <div class="attacking" data-code>
+        <div class="screen"><strong>ataque</strong><time>15/01/2026 11:02:05</time><span>andando</span><label>avisos <select><option>em ordem</option></select></label></div>
+        <p></p>
+        <div class="slot"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Fita e trilho</h2>
+    <p>Reta: chegou na ordem. Cruzada, em ciano: chegou fora de ordem. Bifurcada: chegou em dobro. Cortada: não saiu.</p>
+    <div class="ds-row">
+      <button class="key main" type="button" id="print">Imprimir mais uma</button>
+      <button class="key" type="button" id="blame" aria-pressed="true">Marcar o par culpado</button>
+      <button class="key" type="button" id="reading" aria-pressed="false">Ler por emissão</button>
+    </div>
+    <div class="stage">
+      <div class="heads"><h3 class="rail-head"><span>emitido</span> <span>entregue</span></h3><span></span><h3>o seu sistema</h3></div>
+      <div class="slot"></div>
+      <div class="feed"><div class="lines"><svg class="rail" id="rail" aria-hidden="true"></svg><ol id="lines"></ol></div></div>
+      <div class="tear"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Carimbos</h2>
+    <div class="paper-demo" data-code>
+      <ul class="stamps">
+        <li class="stamp">DUPLICADO ×2</li><li class="stamp">ATRASADO 30 s</li><li class="stamp">FORA DE ORDEM</li><li class="stamp">NÃO ENVIADO</li><li class="stamp">NOVA TENTATIVA 2/4</li><li class="stamp">ASSINATURA RECUSADA</li><li class="stamp">SEM DESTINO</li><li class="stamp solid">AQUI: cobrou 2 vezes</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Resultado do ataque</h2>
+    <div class="ds-two" id="reports"></div>
+  </section>
+
+  <section>
+    <h2>Campos</h2>
+    <form class="form" data-code>
+      <label class="field third"><span>Valor em reais</span><input value="49,90"><small>Até R$ 49,90.</small></label>
+      <label class="field third"><span>Cartão de teste</span><select><option>Aprovado na hora</option></select></label>
+      <label class="field third"><span>Travado</span><input value="pedido-1" disabled></label>
+      <label class="field half"><span>Corpo do checkout, em JSON</span><textarea>{"cart":"{{run}}"}</textarea></label>
+      <fieldset class="pick half"><legend>Como o cliente paga</legend><label><input type="radio" name="m" checked>Pix</label><label><input type="radio" name="m">Cartão</label><label><input type="checkbox" checked>Marcado</label></fieldset>
+      <div class="header-row"><label class="field"><span>Nome do cabeçalho</span><input value="Authorization"></label><label class="field"><span>Valor, que não aparece de volta</span><input type="password" value="exemplo"></label><button class="key icon-only" type="button" aria-label="Tirar"><span class="icon icon-trash-2" aria-hidden="true"></span></button></div>
+      <p class="said">Cobrança de R$ 49,90 criada para pedido-1.</p>
+      <p class="said wrong">Não deu: escreva o valor assim: 49,90.</p>
+    </form>
+  </section>
+
+  <section>
+    <h2>Segunda via</h2>
+    <div class="ds-row"><button class="key main" type="button" data-open="pending">Pix esperando</button><button class="key" type="button" data-open="paid">Cartão pago</button><button class="key" type="button" data-open="disputed">Contestado</button><button class="key" type="button" data-open="declined">Recusado</button></div>
+    <dialog class="receipt" id="receipt" aria-labelledby="receipt-title"></dialog>
+  </section>
+
+  <section>
+    <h2>Estados da tela</h2>
+    <p class="strip" style="position: static"><strong>SIMULAÇÃO</strong> <span>Nenhum dinheiro de verdade.</span> <span>Semente 42, 127.0.0.1:4490</span></p>
+    <p class="offline">Sem conexão com o simulador. Suba de novo com paydrill; a tela volta sozinha.</p>
+    <h3>Vazia</h3>
+    <div class="stage"><div class="slot"></div><div class="feed"><section class="selftest" id="selftest" aria-label="Autoteste"></section></div><div class="tear"></div></div>
+    <h3>Carregando</h3>
+    <div class="stage"><div class="slot"></div><div class="feed"><div class="blank"><div class="entry"><p class="paper">Carregando a fita</p></div></div></div><div class="tear"></div></div>
+  </section>
+
+  <section>
+    <h2>Movimento</h2>
+    <p>Cada linha nova entra em 180 ms, em passos de 22 px, como o motor da impressora. A segunda via desenrola em 8 passos. Com movimento reduzido no computador, tudo aparece no lugar.</p>
+  </section>
+</div>
+
+<script>document.getElementById('from-file').hidden = location.protocol !== 'file:';</script>
+<script type="module">
+import { AttackPanel } from '../ui/js/AttackPanel.js';
+import { ChargeSheet } from '../ui/js/ChargeSheet.js';
+import { Dom } from '../ui/js/Dom.js';
+import { SelfTest } from '../ui/js/SelfTest.js';
+import { Tape } from '../ui/js/Tape.js';
+
+class DesignSystem {
+  sequence = 0;
+  seq = 0;
+  order = 0;
+  now = Date.parse('2026-01-15T14:02:05Z');
+
+  constructor() {
+    this.colors();
+    this.snippets();
+    this.tape = new Tape({ list: document.getElementById('lines'), rail: document.getElementById('rail'), onOpen: () => {} });
+    this.story();
+    this.reports();
+    this.sheets();
+    new SelfTest(document.getElementById('selftest')).show({ version: '0.1.0', seed: 42, url: 'http://127.0.0.1:4490', clock: { mode: 'auto' }, endpoints: [] });
+  }
+
+  colors() {
+    const names = ['bg', 'text', 'text-soft', 'accent', 'on-accent', 'line', 'key', 'key-edge', 'field', 'field-line', 'screen', 'screen-text', 'paper', 'paper-picked', 'ink', 'ink-soft', 'stamp', 'cut'];
+    const styles = getComputedStyle(document.documentElement);
+    document.getElementById('colors').append(
+      ...names.map((name) => {
+        const swatch = Dom.make('i');
+        swatch.style.background = `var(--${name})`;
+        return Dom.make('div', {}, swatch, Dom.make('code', { text: `--${name} ${styles.getPropertyValue(`--${name}`)}` }));
+      }),
+    );
+  }
+
+  snippets() {
+    for (const block of document.querySelectorAll('[data-code]')) {
+      const code = block.innerHTML.trim().replace(/\n\s+/g, '\n');
+      block.after(Dom.make('details', {}, Dom.make('summary', { text: 'Ver o código' }), Dom.make('pre', { tabindex: '0', text: code })));
+    }
+  }
+
+  event(type, reference, amount) {
+    this.sequence += 1;
+    this.now += 1_000;
+    const event = { id: `evt_${this.sequence}`, type, sequence: this.sequence, created_at: this.at(), data: { object: { id: `ch_${reference}`, object: 'charge', reference, amount } } };
+    this.tape.add({ kind: 'event', seq: (this.seq += 1), at: this.at(), event });
+    return event;
+  }
+
+  deliver({ id, created_at: createdAt }, { copy = 1, attempt = 1, anomalies = [], state = 'ok', status = 200, body = null, wait = 0 } = {}) {
+    const isSent = state !== 'dropped';
+    this.order += isSent ? 1 : 0;
+    this.tape.add({
+      kind: 'delivery',
+      seq: (this.seq += 1),
+      at: this.at(),
+      delivery: {
+        id: `dlv_${id}_${copy}`, event_id: id, endpoint_id: 'we_1', attempt, due_at: new Date(Date.parse(createdAt) + wait).toISOString(), state, anomalies,
+        delivery_order: isSent ? this.order : null, status: isSent ? status : null, response_body: body, error: null, duration_ms: 12,
+      },
+    });
+  }
+
+  at() {
+    return new Date(this.now).toISOString();
+  }
+
+  story() {
+    const created = this.event('charge.created', 'pedido-1', 4990);
+    this.deliver(created);
+    const paid = this.event('charge.paid', 'pedido-1', 4990);
+    const refund = this.event('refund.succeeded', 'pedido-1', 1000);
+    this.deliver(refund, { anomalies: ['reordered'], body: 'ignorado: ainda não está pago' });
+    this.deliver(paid, { anomalies: ['reordered'] });
+    const twice = this.event('charge.paid', 'pedido-2', 12900);
+    this.deliver(twice);
+    this.deliver(twice, { copy: 2, anomalies: ['duplicate'], body: 'creditado de novo' });
+    this.deliver(this.event('charge.created', 'pedido-3', 1990), { state: 'dropped', anomalies: ['dropped'] });
+    this.deliver(this.event('charge.created', 'pedido-4', 25000), { wait: 30_000, anomalies: ['delayed'] });
+    this.deliver(this.event('charge.created', 'pedido-5', 990), { state: 'failed', status: 500, body: 'erro ao gravar', attempt: 2, anomalies: ['retry'] });
+    this.deliver(this.event('charge.created', 'pedido-6', 990), { state: 'failed', status: 401 });
+    this.tape.add({ kind: 'clock', seq: (this.seq += 1), at: this.at(), clock: { action: 'advance', to: this.at(), mode: 'manual' } });
+    this.blame(true);
+
+    document.getElementById('print').addEventListener('click', () => this.deliver(this.event('charge.created', `pedido-${this.sequence}`, 4990)));
+    this.toggle('blame', (isOn) => this.blame(isOn));
+    this.toggle('reading', (isOn) => this.tape.read(isOn ? 'emitidos' : 'entregues'));
+  }
+
+  toggle(id, act) {
+    const key = document.getElementById(id);
+    key.addEventListener('click', () => {
+      const isOn = key.getAttribute('aria-pressed') !== 'true';
+      key.setAttribute('aria-pressed', String(isOn));
+      act(isOn);
+    });
+  }
+
+  blame(isOn) {
+    this.tape.mark(isOn ? [{ kind: 'creditou_a_mais', reference: 'pedido-2', message: 'creditou 2 vezes' }] : []);
+  }
+
+  async reports() {
+    for (const name of ['limpo', 'achado', 'inconclusivo']) {
+      const response = await fetch(`../test-e2e/fixtures/attack-report-${name}.json`).catch(() => null);
+      if (!response?.ok) {
+        return;
+      }
+      const host = Dom.make('div');
+      new AttackPanel({ api: null, drawer: host, onRunning: () => {}, onReport: () => {} }).show(await response.json());
+      document.getElementById('reports').append(host.querySelector('.report'));
+    }
+  }
+
+  sheets() {
+    const base = { object: 'charge', amount: 4990, amount_refunded: 0, decline_reason: null, pix: null, method: 'card', reference: 'pedido-1' };
+    const charges = {
+      pending: { ...base, method: 'pix', status: 'pending', pix: { copy_paste: '00020126480014br.gov.bcb.pix0126simulacao@paydrill.invalid520400005303986540549.905802BR5919SIMULACAO SEM VALOR6009SIMULACAO62170513ch1t8k9wjdq3k6304A896', qr_svg_url: new URL('qr-exemplo.svg', location.href).href } },
+      paid: { ...base, status: 'paid' },
+      disputed: { ...base, status: 'disputed' },
+      declined: { ...base, status: 'declined', decline_reason: 'insufficient_funds' },
+    };
+    const api = {
+      chargeOf: async ({ id }) => id,
+      get: async (path) => (path.includes('disputes') ? { data: [{ id: 'dp_1', status: 'open' }] } : { id: 'ch_pedido-1', ...charges[path.split('/').at(-1)] }),
+      post: async () => ({}),
+      create: async () => ({}),
+    };
+    const sheet = new ChargeSheet({ api, dialog: document.getElementById('receipt'), tape: this.tape });
+    for (const key of document.querySelectorAll('[data-open]')) {
+      key.addEventListener('click', () => sheet.open({ id: key.dataset.open }));
+    }
+  }
+}
+
+new DesignSystem();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "target": "http://127.0.0.1:4494",
+  "checkout": {
+    "method": "POST",
+    "path": "/checkout",
+    "body": { "cart": "{{run}}", "method": "card" }
+  },
+  "refund": {
+    "method": "POST",
+    "path": "/orders/{{reference}}/refund",
+    "body": { "amount": "{{partial}}", "request_id": "{{run}}" }
+  },
+  "probe": { "path": "/paydrill/probe" },
+  "rounds": 30,
+  "parallel": 8,
+  "settle_ms": 250,
+  "wait_ms": 5000,
+  "attacks": ["aviso-duplicado", "aviso-fora-de-ordem", "cobranca-dupla", "estorno-duplo"]
+}

@@ -1,0 +1,58 @@
+99Pay
+AbacatePay
+Adyen
+Amazon Pay
+American Express
+Amex
+Apple Pay
+Asaas
+Banco do Brasil
+Banrisul
+Bradesco
+Braintree
+C6 Bank
+Celcoin
+Checkout.com
+Cielo
+Cora
+dLocal
+EBANX
+Efí
+Elo Cartões
+FitBank
+Getnet
+Google Pay
+Hipercard
+InfinitePay
+Itaú
+Iugu
+Klarna
+Mastercard
+Mercado Pago
+MercadoPago
+Moip
+Mollie
+Nubank
+OpenPix
+Paddle
+Pagar.me
+Pagarme
+PagBank
+PagSeguro
+PayPal
+PicPay
+Razorpay
+Rede Itaú
+SafraPay
+Santander
+Sicoob
+Sicredi
+Stone Pagamentos
+Stripe
+SumUp
+Vindi
+Visa
+Wirecard
+Woovi
+Worldpay
+Zoop

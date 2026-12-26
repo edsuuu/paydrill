@@ -1,0 +1,494 @@
+.strip {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  padding: 0.375rem 1rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: var(--size-print) / 1.4 var(--font-print);
+}
+
+.strip span {
+  overflow-wrap: anywhere;
+}
+
+.offline {
+  padding: 0.75rem 1rem;
+  background: var(--text);
+  color: var(--bg);
+  font: var(--size-print) / 1.4 var(--font-print);
+}
+
+.machine {
+  display: grid;
+  gap: 1rem;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.machine h1 {
+  order: -1;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--touch);
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--key-edge);
+  border-bottom-width: var(--key-drop);
+  border-radius: var(--radius-key);
+  background: var(--key);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.keys .key {
+  flex: 1 0 auto;
+}
+
+.key b {
+  font: 1.25rem / 1 var(--font-print);
+  color: var(--accent);
+}
+
+.key:hover {
+  border-color: var(--accent);
+}
+
+.key:active,
+.key[aria-pressed='true'],
+.key[aria-expanded='true'] {
+  border-bottom-width: 1px;
+  transform: translateY(calc(var(--key-drop) - 1px));
+}
+
+.key[aria-pressed='true'],
+.key[aria-expanded='true'],
+.key.main {
+  background: var(--accent);
+  border-color: var(--accent);
+  border-bottom-color: var(--key-edge);
+  color: var(--on-accent);
+}
+
+.key[aria-pressed='true'] b,
+.key[aria-expanded='true'] b {
+  color: inherit;
+}
+
+.key.icon-only {
+  flex: none;
+  padding: 0;
+  width: var(--touch);
+}
+
+.lock:disabled,
+.key:disabled {
+  opacity: 0.5;
+}
+
+.lock:disabled * {
+  cursor: not-allowed;
+}
+
+.screen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  min-height: 3.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  border-radius: 4px;
+  background: var(--screen);
+  color: var(--screen-text);
+  font: 500 var(--size-screen) / 1.2 var(--font-screen);
+  word-spacing: 0.2em;
+  outline: 1px solid var(--line);
+}
+
+.screen time {
+  font: 1.25rem / 1.2 var(--font-print);
+}
+
+.screen label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.screen select {
+  width: 10rem;
+  min-height: var(--touch);
+  padding: 0 0.5rem;
+  border: 1px solid var(--screen-text);
+  border-radius: 3px;
+  background: var(--screen);
+  color: var(--screen-text);
+}
+
+.screen :focus-visible {
+  outline-color: var(--screen-text);
+}
+
+.attacking .screen {
+  background: var(--screen-text);
+  color: var(--screen);
+}
+
+.attacking .screen select {
+  width: 10rem;
+  background: var(--screen-text);
+  border-color: var(--screen);
+  color: var(--screen);
+}
+
+.drawer {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 0 1rem 1.5rem;
+}
+
+.drawer h2 {
+  margin-bottom: 1rem;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.form .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+}
+
+.field small,
+.hint {
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: 3px;
+  background: var(--field);
+  color: var(--text);
+}
+
+.field textarea {
+  min-height: 6.5rem;
+  resize: vertical;
+  font: var(--size-print) / 1.4 var(--font-print);
+}
+
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.pick legend {
+  margin-bottom: 0.25rem;
+}
+
+.pick label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch);
+  cursor: pointer;
+}
+
+.pick input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.said {
+  overflow-wrap: anywhere;
+}
+
+.said.wrong {
+  padding-left: 0.75rem;
+  border-left: 4px solid currentColor;
+}
+
+.notice {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.notice:empty {
+  display: none;
+}
+
+.locked .resend {
+  visibility: hidden;
+}
+
+.header-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  padding: 0.75rem 0 0.75rem 0.75rem;
+  border-left: 3px solid var(--line);
+}
+
+.report {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.verdict {
+  padding: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.375rem / 1.3 var(--font-print);
+  overflow-wrap: anywhere;
+}
+
+.verdict[data-code='1'] {
+  background: var(--ink);
+  color: var(--paper);
+  outline: 2px solid var(--paper);
+  outline-offset: -6px;
+}
+
+.results {
+  display: grid;
+  gap: 0;
+}
+
+.results > li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.results strong {
+  font: var(--size-print) / 1.4 var(--font-print);
+}
+
+.receipt {
+  width: min(24rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: var(--size-print) / 1.45 var(--font-print);
+  overflow: auto;
+}
+
+.receipt::backdrop {
+  background: rgb(0 0 0 / 0.72);
+}
+
+.receipt .sheet {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 1.25rem 1.75rem;
+  background: var(--paper);
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 0.75rem 100%;
+}
+
+.receipt header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+}
+
+.receipt section {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.receipt .steps {
+  width: 100%;
+}
+
+.receipt h2 {
+  overflow-wrap: anywhere;
+}
+
+.receipt h2 span {
+  display: inline-block;
+  max-width: 100%;
+  font-family: var(--font-print);
+}
+
+.receipt dl {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.receipt dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.receipt dt {
+  color: var(--ink-soft);
+}
+
+.receipt dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.receipt .qr {
+  display: block;
+  width: 12rem;
+  max-width: 100%;
+  height: auto;
+  justify-self: center;
+}
+
+.receipt .copy {
+  padding: 0.5rem;
+  border: 1px dashed var(--cut);
+  overflow-wrap: anywhere;
+}
+
+.receipt h3 {
+  font-size: var(--size-screen);
+}
+
+.receipt .steps li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+  border-top: 1px dashed var(--cut);
+}
+
+.receipt .key {
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+}
+
+.receipt .key.main {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.receipt .key:hover {
+  border-color: var(--stamp);
+}
+
+.receipt .field input {
+  border-color: var(--ink-soft);
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.receipt .actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.receipt[open] .sheet {
+  animation: unroll 360ms steps(8);
+}
+
+@keyframes unroll {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0); }
+}
+
+@media (min-width: 45rem) {
+  .machine {
+    grid-template-columns: 1fr auto;
+    padding: 1.25rem 1.5rem 1rem;
+  }
+
+  .machine h1 {
+    order: 0;
+    align-self: center;
+  }
+
+  .screen {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .keys .key {
+    flex: 0 0 auto;
+  }
+
+  .drawer {
+    padding: 0.5rem 1.5rem 2rem;
+  }
+
+  .form {
+    grid-template-columns: repeat(12, 1fr);
+  }
+
+  .form > * { grid-column: span 12; }
+  .form > .third { grid-column: span 4; }
+  .form > .half { grid-column: span 6; }
+  .form > .quarter { grid-column: span 3; }
+
+  .header-row {
+    grid-template-columns: 1fr 1fr auto;
+    align-items: end;
+  }
+}
+
+@media (min-width: 86rem) {
+  .machine {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .screen {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .keys {
+    flex-wrap: nowrap;
+  }
+}

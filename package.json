@@ -1,0 +1,46 @@
+{
+  "name": "paydrill",
+  "version": "0.1.0",
+  "description": "Simulador local de pagamentos: Pix, cartão de teste, estorno e aviso duplicado, atrasado ou fora de ordem.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "paydrill": "bin/paydrill.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/client/index.d.ts",
+      "default": "./dist/client/index.js"
+    },
+    "./server": {
+      "types": "./dist/simulator.d.ts",
+      "default": "./dist/simulator.js"
+    }
+  },
+  "files": [
+    "bin/",
+    "dist/",
+    "ui/",
+    "NOTICE"
+  ],
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test --test-concurrency=4 \"test/**/*.test.ts\"",
+    "e2e": "playwright test",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "jsqr": "1.4.0",
+    "typescript": "7.1.2"
+  }
+}

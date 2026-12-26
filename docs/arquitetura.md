@@ -31,9 +31,12 @@ src/
   simulator.ts             Simulator.start(opções): sobe tudo no mesmo processo
   cli.ts                   escolhe o comando
   cli/                     ServeCommand.ts, ReplayCommand.ts, AttackCommand.ts, CardsCommand.ts
+  SimulatorOptions.ts      opções de subida lidas e validadas (CLI e Simulator.start)
+  Session.ts               monta núcleo + entrega + ataque; o simulador e o `replay` usam a mesma
+  JournalFile.ts           o diário no disco (o formato é de core/Journal.ts)
   core/                    domínio puro, sem rede, disco ou relógio de parede
     Kernel.ts              relógio virtual, sorteio, timers, diário, fita, hash
-    Journal.ts  SeededRandom.ts  StateTable.ts
+    Journal.ts  Tape.ts  SeededRandom.ts  StateTable.ts  Refusal.ts
     Charges.ts  TestCards.ts  BrCode.ts  Refunds.ts  Disputes.ts
     Subscriptions.ts  Idempotency.ts
   delivery/
@@ -42,6 +45,9 @@ src/
     Signature.ts           assinar e conferir (servidor e biblioteca usam a mesma)
     LocalTarget.ts         regra de alvo local
   http/
+    Route.ts  Input.ts     tipo da rota; leitura e validação do corpo
+    PublicJson.ts          JSON de saída, com o endereço do QR completo
+    StaticFiles.ts         arquivos de ui/ por lista fixa
     Server.ts              node:http, tabela de rotas, limites e a guarda de /_sim (Host, Origin, Content-Type, chave)
     ApiRoutes.ts           /v1 de cobrança, token, estorno, assinatura, contestação
     EndpointRoutes.ts      /v1/webhook_endpoints e /v1/events
@@ -49,19 +55,36 @@ src/
     ControlRoutes.ts       /_sim: relógio, perfil, entregas, fita, SSE, diário, reset
     AttackRoutes.ts        /_sim/attack
   attack/
-    AttackPlan.ts  AttackRunner.ts  AttackOracle.ts  AttackConfig.ts
+    AttackConfig.ts        o arquivo do ataque lido e conferido; preenche os marcadores
+    AttackPlan.ts          puro: sorteio das rodadas
+    AttackOracle.ts        puro: compara simulador e sonda e diz o achado
+    AttackRunner.ts        um ataque por vez, relatórios da sessão
+    Attack.ts              uma execução: conferência, rodadas, leitura final, veredito
+    Preflight.ts           os quatro passos da conferência
+    AttackStage.ts         o que as rodadas sabem fazer: pagar, soltar aviso, esperar assentar
+    AppClient.ts           pedidos ao app atacado e a sonda assinada
+    Inconclusive.ts        "não deu para medir", que não é achado nem defeito
   client/                  biblioteca TypeScript
-    PaytwiceClient.ts  Webhook.ts  SimControl.ts  Probe.ts  index.ts
+    PaydrillClient.ts  Webhook.ts  SimControl.ts  Probe.ts  index.ts
+    resources/             um arquivo por grupo de rota (ChargesResource.ts, RefundsResource.ts...)
+    Transport.ts           fetch, chave, idempotência e erro, para o cliente e o SimControl
+    SignedRequest.ts       conferência de assinatura, para o aviso e a sonda
+    ApiError.ts  SignatureError.ts
 ui/                        tela estática servida em / (index.html, css/, js/, fonts/, icons/)
 design/design-system.html  tokens e componentes vivos
-php/src/                   biblioteca PHP (paydrill\) e php/src/Laravel/
+php/src/                   biblioteca PHP (Paydrill\), com as mesmas peças, e php/src/Laravel/
 php/tests/
 examples/loja-ts/  examples/loja-php/
 fixtures/                  vetores de assinatura e de copia e cola
-test/  test-e2e/  scripts/  site/  docs/
+test/  test-e2e/  scripts/  docs/
+scripts/
+  gravar-fita.mjs          sessão de verdade contra examples/loja-ts → site/midia/fita.json e o HTML da fita
+  PrintedTape.mjs          puro: sessão gravada → as linhas impressas em site/index.html
+  gravar-midia.mjs         prints e vídeo da página, só no GitHub Actions
+site/                      página estática, sem build (index.html, style.css, fita.js, fonts/, midia/)
 ```
 
-`package.json` e `composer.json` ficam os dois na raiz: o pacote npm expõe `paydrill` (biblioteca) e `paydrill/server` (simulador no processo), e o Composer carrega `paydrill\` de `php/src`. Assim um repositório só serve às duas instalações.
+`package.json` e `composer.json` ficam os dois na raiz: o pacote npm expõe `paydrill` (biblioteca) e `paydrill/server` (simulador no processo), e o Composer carrega `Paydrill\` de `php/src`. Assim um repositório só serve às duas instalações.
 
 Código em inglês; tela, mensagens e documentos em português. TypeScript em classes, uma por arquivo.
 
@@ -108,7 +131,7 @@ app do usuário ◀── POST assinado ── DeliverySender ◀── caixa de
 
 ### Módulos e comandos
 
-`Kernel.register(módulo)`: cada módulo declara os tipos de comando que trata e os timers que agenda. `simulator.ts` registra na subida os módulos de fora de `src/core/` (entrega e ataque), então ninguém edita `Kernel.ts` para criar comando. Todos os tipos de comando ficam em `contract.ts` desde a T1, inclusive os que outra tarefa implementa: `delivery.result`, `delivery.hold` (`{on}`), `delivery.release` (`{event_id, copies}`) e `attack.note` (linha de ataque na fita).
+`Kernel.register(módulo)`: cada módulo declara os tipos de comando que trata e os timers que agenda. `simulator.ts` registra na subida os módulos de fora de `src/core/` (entrega e ataque), então ninguém edita `Kernel.ts` para criar comando. Todos os tipos de comando ficam em `contract.ts` desde a T1, inclusive os que outra tarefa implementa: `delivery.result`, `delivery.hold` (`{on}`), `delivery.release` (`{event_id, copies}`), `attack.start` (sorteia as rodadas, para o sorteio entrar no diário) e `attack.note` (linha de ataque na fita).
 
 ### Relógio
 
@@ -152,7 +175,18 @@ Centavos inteiros em `amount`, de 1 a 99 999 999 99, moeda fixa `BRL`. Nenhuma c
 
 Finais: `declined`, `expired`, `canceled`, `refunded`, `charged_back`. `StateTable` é a única fonte: módulo nenhum muda `status` sem passar por ela. Cada recurso tem `version`, que sobe 1 a cada transição, para o app descartar aviso velho.
 
-Estorno: `succeeded` na hora. Contestação: `open`, `won`, `lost`. Assinatura: `active`, `past_due`, `canceled`.
+Cobrança de cartão nasce já com o resultado: `charge.created` e `charge.paid` (ou `charge.declined`, `charge.in_review`) saem com `version` 1. O app separa os dois pelo tipo e pelo `id` do evento, e descarta só versão **menor** que a que já tem.
+
+Estorno: `succeeded` na hora. Contestação: `open`, `won`, `lost`; o valor é o saldo da cobrança quando ela abre. Só cartão pode ser contestado.
+
+| Assinatura, de | Para | Quando |
+|---|---|---|
+| (criação) | `active` | sempre; a primeira cobrança sai na hora |
+| `active`, `past_due` | `active` | cobrança paga: renovação ou recuperação (`subscription.renewed`; a primeira cobrança não emite) |
+| `active`, `past_due` | `past_due` | cobrança recusada; `subscription.past_due` sai só na primeira falha |
+| `active`, `past_due` | `canceled` | cancelada à mão, ou recusada pela terceira vez depois da falha inicial |
+
+As novas tentativas saem 1, 3 e 5 dias depois da renovação recusada. O ciclo conta sempre do dia em que a assinatura nasceu: dia 31 vira 28 em fevereiro e volta a 31 em março. Uma cobrança em análise só decide a assinatura quando a análise fecha.
 
 ### Cartões de teste
 
@@ -189,12 +223,12 @@ Própria, sem imitar provedor. JSON, `Authorization: Bearer sk_sim_...`.
 | `GET /v1/charges/:id`, `GET /v1/charges?reference=` | consulta |
 | `POST /v1/charges/:id/cancel` | cancela Pix pendente |
 | `GET /v1/charges/:id/qr.svg` | QR (sem chave, para uso em `<img>`) |
-| `POST /v1/tokens` | número de teste → token. Usa `pk_sim_...` e é a única rota com CORS |
+| `POST /v1/tokens` | `{number}`, número de teste → token. Usa `pk_sim_...` e é a única rota com CORS |
 | `POST /v1/refunds`, `GET /v1/refunds/:id`, `GET /v1/refunds?charge_id=` | `{charge_id, amount?}`; sem `amount` estorna o saldo |
 | `POST /v1/subscriptions`, `GET /v1/subscriptions/:id`, `POST /v1/subscriptions/:id/cancel` | `{card_token, amount, interval: "day"\|"week"\|"month", reference}` |
 | `GET /v1/disputes/:id`, `GET /v1/disputes?charge_id=` | consulta |
 | `POST /v1/webhook_endpoints`, `GET`, `DELETE /v1/webhook_endpoints/:id` | `{url, events?}` → `{id, secret}` |
-| `GET /v1/events?after=&limit=`, `GET /v1/events/:id` | para o app se reconciliar quando o aviso nunca chega |
+| `GET /v1/events?after=&limit=`, `GET /v1/events/:id` | para o app se reconciliar quando o aviso nunca chega; `after` é a `sequence` do último evento visto, `limit` vai até 1 000 (padrão 100) |
 
 Cobrança:
 
@@ -213,11 +247,11 @@ Controle, em `/_sim`, sem chave quando o servidor está em loopback. A guarda do
 |---|---|
 | `GET /_sim/state` | semente, relógio, perfil, chaves, endpoints, hash, contagens |
 | `POST /_sim/clock` | `{advance: "30s"\|"10m"\|"1d"\|"1mo"}`, `{set: iso}` ou `{mode}` |
-| `PUT /_sim/profile` | `{name}` ou o objeto do perfil |
-| `POST /_sim/charges/:id/pay`, `/review`, `/dispute`; `POST /_sim/disputes/:id/resolve` | o lado do pagador, do banco e do provedor |
-| `GET /_sim/tape?after=&limit=`, `GET /_sim/stream` | fita; o SSE aceita `Last-Event-ID` |
-| `POST /_sim/deliveries/:id/resend` | reenvia |
-| `GET /_sim/journal`, `POST /_sim/reset` | baixa o diário; zera com semente nova ou a mesma |
+| `PUT /_sim/profile` | `{name}` ou o objeto do perfil; campo que falta vale o do `ordenado`, campo desconhecido é recusado |
+| `POST /_sim/charges/:id/pay`, `/review`, `/dispute`; `POST /_sim/disputes/:id/resolve` | o lado do pagador, do banco e do provedor. `review` leva `{outcome: "paid"\|"declined"}`; `resolve`, `{outcome: "won"\|"lost"}` |
+| `GET /_sim/tape?after=&limit=`, `GET /_sim/stream?after=` | fita (até 5 000 linhas por vez, padrão 500). O SSE manda só linha nova, ou desde `after`; com `Last-Event-ID`, retoma dali. O id é `<fita>-<seq>`: depois de um reset ou de o simulador subir de novo, quem estava ouvindo recebe o evento `reset` e a fita inteira |
+| `POST /_sim/deliveries/:id/resend` | reenvia na hora, mesmo com o relógio parado, o que está `ok`, `failed` ou `dropped`; o que ainda vai sair dá `409` |
+| `GET /_sim/journal`, `POST /_sim/reset` | baixa o diário (`404` se a sessão não usa `--journal`); zera com a mesma semente (`{}`), com outra (`{seed: 7}`) ou com uma sorteada (`{seed: "new"}`) |
 | `GET /_sim/cards` | tabela de cartões de teste |
 | `POST /_sim/attack`, `GET /_sim/attack/:id` | começa (`{config, env?}`) e acompanha um ataque |
 
@@ -242,7 +276,7 @@ O horário do cabeçalho é o da parede e o `created_at` do corpo é o do relóg
 
 ### Perfil de entrega
 
-Um objeto só: `{duplicate, gap_ms, delay_ms: [mín, máx], reorder_window_ms, drop}`. Os nomes são dados prontos.
+Um objeto só: `{duplicate, duplicate_chance, gap_ms, delay_ms: [mín, máx], delay_chance, reorder_window_ms, drop}`. Os nomes são dados prontos.
 
 | Nome | Objeto | Efeito |
 |---|---|---|
@@ -256,6 +290,10 @@ Um objeto só: `{duplicate, gap_ms, delay_ms: [mín, máx], reorder_window_ms, d
 Ordem de aplicação: descarta, duplica, atrasa, reordena. Tentativas: resposta fora de 2xx, conexão recusada ou 5 s sem resposta → +1 min, +5 min, +30 min do relógio virtual; 4 no total; depois `failed`. Da resposta do app ficam o status e os primeiros 500 bytes do corpo, como texto.
 
 **Envio em série por endpoint.** O `DeliverySender` tem uma fila por endpoint e só manda a próxima entrega depois da resposta da anterior (ou dos 5 s de limite). Vale para todos os perfis. Saem juntas, em paralelo, só as cópias do mesmo evento com o mesmo horário (`duplicado`, `caos`) e o que o ataque solta com mais de uma cópia. Sem isso, `refund.succeeded` e `charge.refunded`, emitidos no mesmo instante, poderiam chegar trocados no `ordenado`, e a janela do `fora-de-ordem` poderia chegar em ordem. Custo aceito: um app lento atrasa as entregas seguintes do mesmo endpoint.
+
+**Retenção para o ataque.** Com `delivery.hold` ligado, toda entrega fica `held`: as novas (sem o perfil), as que já estavam planejadas ou na fila e as novas tentativas. `delivery.release` solta as entregas retidas de um evento: a primeira com quantas cópias se pedir, de uma vez, e as que tinham falhado em série. Ao desligar, o que ficou retido sai em série, na ordem em que foi planejado.
+
+**Endpoint apagado.** O que ainda não tinha saído vira `dropped`.
 
 **Ordem de entrega (`delivery_order`).** Contador por endpoint que sobe quando o simulador começa a enviar uma entrega. O simulador não vê a hora em que o app recebeu, só o envio e a resposta; com o envio em série, a ordem de envio é a de chegada. Cópias paralelas recebem números seguidos, na ordem em que saíram. É decidida pelo simulador, então entra no hash. Entrega `dropped` ou ainda não enviada não tem `delivery_order`. A tela usa o mesmo termo: "entregue".
 
@@ -308,9 +346,9 @@ Um pedido por vez. Nenhuma rajada sai antes de os quatro passos passarem; se um 
 | Passo | O que faz | Se falhar (código 2) |
 |---|---|---|
 | 1. Sonda | um `GET` assinado com referência inexistente; espera `{"credited":0,"refunded":0}` | "sonda ausente ou fora do formato", com o status recebido |
-| 2. Checkout único | **um** checkout; espera 2xx com `reference`, uma cobrança nova com essa referência neste simulador (até `wait_ms`) e sonda da referência em 0/0 | resposta fora de 2xx ou sem `reference`: "checkout falhou", com o status (401, 403 e 419 lembram de conferir `headers`). Sem cobrança nova e sonda em 0/0: **"o app não está usando o paydrill"**, com a dica de conferir a URL e a chave do provedor no ambiente do app e, se o simulador foi reiniciado com a mesma semente, de limpar o banco do app (pode ser um pedido antigo devolvido). Sonda fora de 0/0, com ou sem cobrança nova: **"o app guarda dados de uma sessão anterior com esta semente: limpe o banco ou use outra"** |
+| 2. Checkout único | **um** checkout; espera 2xx com `reference`, uma cobrança nova com essa referência neste simulador (até `wait_ms`) e sonda da referência em 0/0 | resposta fora de 2xx ou sem `reference`: "checkout falhou", com o status (401, 403 e 419 lembram de conferir `headers`; os outros, de limpar o banco se o simulador foi reiniciado com a mesma semente). Sem cobrança nova e sonda em 0/0: **"o app não está usando o paydrill"**, com a dica de conferir a URL e a chave do provedor no ambiente do app e, se o simulador foi reiniciado com a mesma semente, de limpar o banco do app (pode ser um pedido antigo devolvido). Sonda fora de 0/0, com ou sem cobrança nova: **"o app guarda dados de uma sessão anterior com esta semente: limpe o banco ou use outra"** |
 | 3. Aviso único | paga a cobrança do passo 2, solta os eventos dela em série, uma cópia de cada, e lê a sonda até creditado = pago | "o app não processou o aviso em `wait_ms`", com o status que o app deu ao aviso. Se foi 2xx, acrescenta: "se o simulador foi reiniciado com a mesma semente, o app já viu este evento: limpe o banco ou use outra" |
-| 4. Paralelismo | `parallel` sondas com `hold=100` de uma vez; se levam perto de `parallel × 100` ms, o app atende um por vez | "o app atende um pedido por vez", com o comando para subir com vários processos (`PHP_CLI_SERVER_WORKERS=8 php -S ...`; em Laravel, o comando testado pela T5) |
+| 4. Paralelismo | `parallel` sondas com `hold=100`, uma a cada 5 ms; se levam perto de `parallel × 100` ms, o app atende um por vez | "o app atende um pedido por vez", com o comando para subir com vários processos (`PHP_CLI_SERVER_WORKERS=8 php -S ...`; em Laravel, o comando testado pela T5) |
 
 O passo 2 garante que, apontado para outro provedor, o app recebe um pedido só. O passo 3 pega o caso que a sonda em 0/0 não pega: app com referências novas e eventos velhos. O tempo que o crédito levou no passo 3 vai para o relatório.
 
@@ -371,16 +409,16 @@ Limites: `parallel` até 64 (o macOS recusa conexões acima de 128 na fila de es
 
 Mesmos nomes nas duas, para a documentação servir às duas.
 
-| TypeScript (`paydrill`) | PHP (`paydrill\`) |
+| TypeScript (`paydrill`) | PHP (`Paydrill\`) |
 |---|---|
-| `new PaytwiceClient({baseUrl, apiKey})` com `charges`, `refunds`, `subscriptions`, `disputes`, `events`, `webhookEndpoints`, `tokens` | `new Client($baseUrl, $apiKey)` com os mesmos grupos |
+| `new PaydrillClient({baseUrl, apiKey})` com `charges`, `refunds`, `subscriptions`, `disputes`, `events`, `webhookEndpoints`, `tokens` | `new Client($baseUrl, $apiKey)` com os mesmos grupos, como métodos: `$client->charges()->create(...)` |
 | `Webhook.verify({rawBody, headers, secret, toleranceSeconds?, now?})` → evento ou `SignatureError` | `Webhook::verify($rawBody, $headers, $secret, $tolerance, $now)` → `Event` ou `SignatureException` |
 | `Probe.handler({secret, lookup})` e `Probe.respond({target, headers, secret}, lookup)`: respondem `401` sem assinatura válida | `Probe::respond($target, $headers, $secret, $lookup)` igual |
 | `new SimControl(baseUrl)`: `advance`, `setProfile`, `pay`, `review`, `openDispute`, `resolveDispute`, `state`, `reset` | `SimControl` igual |
 | `Simulator.start(opções)` em `paydrill/server` | não há: o teste PHP sobe o processo |
-| | Laravel: `PaytwiceServiceProvider` (descoberto), `config/paydrill.php` lendo `.env`, middleware `VerifyWebhook`, facade `paydrill`; `paydrill::probe($request, $lookup)` usa o segredo da configuração e responde `404` quando o ambiente é `production` |
+| | Laravel: `PaydrillServiceProvider` (descoberto), `config/paydrill.php` lendo `.env`, middleware `VerifyWebhook`, facade `Paydrill`; `Paydrill::probe($request, $lookup)` usa o segredo da configuração e responde `404` quando o ambiente é `production` |
 
-O cliente PHP usa `ext-curl` direto, sem dependência, para servir fora do Laravel. Todo método de escrita aceita a chave de idempotência. Erro da API vira `ApiError` / `ApiException` com `code`, `status` e `currentStatus`.
+O cliente PHP usa `ext-curl` direto, sem dependência, para servir fora do Laravel. Todo método de escrita aceita a chave de idempotência. Erro da API vira `ApiError` / `ApiException` com `code` (`errorCode` no PHP, onde `code` já é da exceção), `status`, `param` e `currentStatus`; sem resposta do simulador, `status` 0 e `connection_failed`.
 
 Exemplos, com o mesmo contrato de ataque:
 
@@ -441,46 +479,19 @@ Exemplos, com o mesmo contrato de ataque:
 
 ## Direção visual
 
-Pedido do dono: fita de máquina de cartão com os avisos caindo em ordem errada; branco térmico, preto e azul-ciano.
+Vale a ficha `paydrill` do guia de design do programa, posterior a este plano. O que está na tela e em `design/design-system.html`:
 
-- **A máquina e a fita.** O fundo é o corpo preto da máquina. A fita branca sai de uma fenda no topo; cada evento é um trecho impresso, com picote entre trechos, e o mais novo empurra os outros para baixo.
-- **A ideia que só serve aqui: o trilho da ordem.** Na margem esquerda da fita correm duas colunas de números, "emitido" (`sequence`) e "entregue" (`delivery_order`). Uma linha azul-ciano liga cada evento à posição em que foi entregue ao app. Em ordem, as linhas são paralelas; fora de ordem, elas se cruzam; duplicado, a linha se bifurca; nunca enviado, a linha termina num corte. A pessoa vê o problema antes de ler.
-- **Carimbo.** O que deu errado na entrega é carimbado em azul-ciano por cima da impressão preta: `DUPLICADO ×2`, `ATRASADO 30 s`, `FORA DE ORDEM`, `NÃO ENVIADO`, `NOVA TENTATIVA 2/4`. Veredito do ataque em bloco invertido (branco sobre preto), como destaque de impressora térmica. Não há vermelho: a informação está no texto e na forma.
-- **Duas leituras da mesma fita:** "Emitidos" (ordem de `sequence`) e "Entregues" (ordem de `delivery_order`, com as cópias).
-- **Controles** no corpo da máquina, à direita: relógio em dígitos grandes com teclas `+1 min`, `+1 h`, `+1 dia`, `+1 mês` e congelar; perfil de entrega; nova cobrança; ataque. Em 375 px a fita ocupa a largura e os controles viram a aba "Controles".
-- **Segunda via:** abrir uma cobrança desenrola o recibo dela, com QR, copia e cola, linha do tempo e ações (pagar, estornar, contestar, resolver).
-- **Faixa fixa** no topo: `SIMULAÇÃO · nenhum dinheiro de verdade · semente 42 · 127.0.0.1:4490`.
-- **Estados:** vazio é a página de autoteste da impressora, com o comando para criar a primeira cobrança; carregando é a fita avançando em branco; erro é a tarja "sem conexão com o simulador"; muitos dados mantém as 500 linhas mais novas e um botão para as anteriores; texto longo quebra dentro da largura da fita.
-- **Movimento com função:** a fita avança em passos (`steps`), como papel saindo; o carimbo bate uma vez; a linha do trilho é desenhada do emitido ao recebido. Com `prefers-reduced-motion` nada anima e tudo aparece no lugar.
-- **Tipografia:** Departure Mono (OFL-1.1) na fita, nos números e nos títulos, em múltiplos do desenho de 11 px para o pixel ficar inteiro. Fonte do sistema nos rótulos dos controles.
-- **Ícones:** Lucide, um conjunto só.
+- **Balcão, fenda e fita.** Fundo `#111111` (padrão) ou `#DDDDD8` (tema claro do computador). A fita de 336 px, `#111111` sobre `#F7F6F1` nos dois temas, sai de uma fenda no alto, com picote embaixo; no tema claro leva contorno de 2 px. O mais novo entra por cima, em passos de 22 px, em 180 ms.
+- **Trilho da ordem**, à esquerda: "emitido" (`sequence`) e "entregue" (`delivery_order`). Reta na ordem; cruzada, em ciano, fora dela; bifurcada em dobro; cortada quando não saiu. Abaixo de 720 px vira um número na margem da linha.
+- **Resposta do app**, à direita de cada linha; no celular, embaixo dela, recuada.
+- **Carimbos com texto:** `DUPLICADO ×2`, `ATRASADO 30 s`, `FORA DE ORDEM`, `NÃO ENVIADO`, `NOVA TENTATIVA 2/4`, `ASSINATURA RECUSADA`, `SEM DESTINO`. Não há vermelho.
+- **Duas leituras:** "Entregues" (uma linha por entrega, com as cópias) e "Emitidos" (uma linha por evento).
+- **Teclas** 1 cobrar, 2 duplicar, 3 embaralhar, 4 atacar, 5 relógio. São botões; com o foco nelas, os números do teclado fazem o mesmo. Os seis perfis ficam no visor.
+- **Segunda via:** recibo da cobrança com QR, copia e cola, linha do tempo e ações.
+- **Ataque:** a fenda e o visor mudam de cor e o visor escreve "ataque". No achado, as linhas culpadas ficam marcadas na fita.
+- **Faixa fixa** no alto, com SIMULAÇÃO, semente e endereço.
+- **Estados:** autoteste da impressora (vazia), fita em branco (carregando), tarja "sem conexão" com controles travados, 500 linhas mais novas e botão para as anteriores, texto longo que quebra.
+- **Letras:** Pixelify Sans 500 nas palavras do visor e nos títulos (16 e 24 px), Departure Mono 15 px na fita e em todo número, letra do sistema no resto. A partir de 1680 px tudo cresce junto.
+- **Movimento reduzido:** nada anima.
 
-### Tokens
-
-| Token | Valor | Uso | Contraste |
-|---|---|---|---|
-| `--paper` | `#F3F4F1` | fita | |
-| `--paper-shade` | `#E6E8E3` | trecho selecionado, picote | |
-| `--ink` | `#141414` | impressão | 16,7:1 sobre `--paper` |
-| `--ink-faded` | `#5C605E` | impressão secundária | 5,8:1 sobre `--paper`; 5,2:1 sobre `--paper-shade` |
-| `--stamp` | `#00708F` | carimbo e trilho sobre a fita | 5,1:1 sobre `--paper` |
-| `--stamp-deep` | `#00647F` | carimbo sobre trecho selecionado | 5,4:1 sobre `--paper-shade` |
-| `--perf` | `#C9CCC8` | picote, só decorativo | |
-| `--machine` | `#0C0E0F` | fundo | |
-| `--panel` | `#171A1C` | painel de controles | |
-| `--panel-line` | `#6A7478` | borda de campo e de tecla | acima de 3:1 sobre `--panel` |
-| `--on-machine` | `#E8EBEA` | texto no painel | 14,6:1 sobre `--panel` |
-| `--on-machine-muted` | `#98A2A5` | rótulo | 6,7:1 sobre `--panel` |
-| `--signal` | `#3CCBEB` | ação principal, foco e relógio no painel | 9,1:1 sobre `--panel` |
-
-```
---font-print: "Departure Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
---font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
---print-1: 16.5px;  --print-2: 22px;  --print-3: 33px;  --title-1: 44px;  --title-2: 66px;  --title-3: 88px;
---space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
---tape-width: 46ch;  --radius-key: 6px;  --radius-paper: 0;
---feed: 160ms steps(4, end);  --stamp-hit: 120ms ease-out;  --rail-draw: 240ms linear;
---focus-machine: 2px solid var(--signal);  --focus-paper: 2px solid var(--stamp);
-```
-
-Um teste calcula o contraste de cada par da tabela a partir do `tokens.css`.
+Os tokens ficam só em `ui/css/tokens.css`, e `test/ui/tokens.test.ts` calcula o contraste de cada par nos dois temas. `--line`, da ficha, não chega a 3:1: serve para divisória, e a borda de campo usa `--field-line`.

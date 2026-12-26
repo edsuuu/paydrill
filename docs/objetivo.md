@@ -62,7 +62,7 @@ Cada um é conferido por teste automático ou por evidência em `docs/validacao.
 
 ### Bibliotecas
 
-21. TypeScript: num projeto vazio criado em pasta temporária, instalar o pacote gerado por `npm pack`, compilar com `tsc` um exemplo que usa `PaytwiceClient`, `Webhook.verify` e `Simulator.start` e rodar passa. A instalação direto do Git (`git+file://` do repositório local, o caminho de quem instala pelo GitHub) também passa, com o `bin` funcionando. Prova: `node scripts/prova-pacote.mjs`.
+21. TypeScript: num projeto vazio criado em pasta temporária, instalar o pacote gerado por `npm pack`, compilar com `tsc` um exemplo que usa `PaydrillClient`, `Webhook.verify` e `Simulator.start` e rodar passa. A instalação direto do Git (`git+file://` do repositório local, o caminho de quem instala pelo GitHub) também passa, com o `bin` funcionando. Prova: `node scripts/prova-pacote.mjs`.
 22. PHP/Laravel: `composer test` passa com Laravel 13 pelo Testbench: cliente, `Webhook::verify`, middleware `VerifyWebhook` (401 para assinatura errada), provider descoberto sozinho, facade e sonda (`401` sem assinatura válida, `404` em `production`). Num projeto vazio em pasta temporária, `composer require` por repositório `path` instala e roda o exemplo. Prova: `php scripts/prova-composer.php`.
 23. Outro projeto consegue usar: seguindo `docs/integracao.md` do zero, o QA liga `examples/loja-php` ao simulador, recebe um aviso assinado e vê o crédito, sem ler código do paydrill.
 

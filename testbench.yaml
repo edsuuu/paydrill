@@ -1,0 +1,7 @@
+# App que scripts/prova-serve-laravel.sh sobe com "testbench serve". Os testes não usam este arquivo.
+laravel: '@testbench'
+providers:
+  - Paydrill\Laravel\PaydrillServiceProvider
+  - Paydrill\Tests\Support\DocumentedAppProvider
+env:
+  - PAYDRILL_WEBHOOK_SECRET=whsec_sim_serve

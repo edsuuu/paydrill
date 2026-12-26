@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paydrill, simulação de pagamentos</title>
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/controls.css">
+<link rel="stylesheet" href="/css/tape.css">
+<script type="module" src="/js/App.js"></script>
+</head>
+<body>
+<a class="skip" href="#fita">Ir para a fita</a>
+<p class="strip"><strong>SIMULAÇÃO</strong> <span>Nenhum dinheiro de verdade.</span> <span id="session"></span></p>
+<p class="offline" id="offline" role="alert" hidden>Sem conexão com o simulador. Suba de novo com paydrill; a tela volta sozinha.</p>
+
+<header class="machine">
+  <fieldset class="keys lock" id="keys" aria-label="Teclas da maquininha" disabled>
+    <button class="key" type="button" aria-expanded="false" aria-controls="drawer-charge"><b>1</b> cobrar</button>
+    <button class="key" type="button" aria-pressed="false" data-profile="duplicado"><b>2</b> duplicar</button>
+    <button class="key" type="button" aria-pressed="false" data-profile="fora-de-ordem"><b>3</b> embaralhar</button>
+    <button class="key" type="button" aria-expanded="false" aria-controls="drawer-attack"><b>4</b> atacar</button>
+    <button class="key" type="button" aria-expanded="false" aria-controls="drawer-clock"><b>5</b> relógio</button>
+  </fieldset>
+  <fieldset class="screen lock" id="screen" aria-label="Visor"></fieldset>
+  <h1>paydrill</h1>
+</header>
+
+<fieldset class="drawer lock" id="drawer-charge" aria-label="Cobrar" hidden></fieldset>
+<fieldset class="drawer lock" id="drawer-attack" aria-label="Atacar" hidden></fieldset>
+<fieldset class="drawer lock" id="drawer-clock" aria-label="Relógio" hidden></fieldset>
+
+<p class="notice said" id="notice" role="alert"></p>
+
+<main class="stage" id="fita" tabindex="-1">
+  <div class="heads">
+    <h2 class="rail-head"><span id="rail-far">emitido</span> <span id="rail-near">entregue</span></h2>
+    <div class="readings" id="readings" role="group" aria-label="Como ler a fita">
+      <button class="key" type="button" aria-pressed="true" data-reading="entregues">Entregues</button>
+      <button class="key" type="button" aria-pressed="false" data-reading="emitidos">Emitidos</button>
+    </div>
+    <fieldset class="connect lock" id="connect" aria-label="Destino dos avisos"></fieldset>
+  </div>
+  <div class="slot" aria-hidden="true"></div>
+  <div class="feed" id="feed">
+    <div class="blank" id="blank"><div class="entry"><p class="paper" role="status">Carregando a fita</p></div></div>
+    <section class="selftest" id="selftest" aria-label="Autoteste" hidden></section>
+    <div class="lines">
+      <svg class="rail" id="rail" aria-hidden="true"></svg>
+      <ol id="lines" aria-label="Fita"></ol>
+    </div>
+  </div>
+  <div class="tear" aria-hidden="true"></div>
+  <p class="older"><button class="key" id="older" type="button" hidden></button></p>
+  <p class="quiet" id="latest" role="status"></p>
+</main>
+
+<dialog class="receipt" id="receipt" aria-labelledby="receipt-title"></dialog>
+<noscript><p class="offline">Esta tela precisa de JavaScript para falar com o simulador.</p></noscript>
+</body>
+</html>

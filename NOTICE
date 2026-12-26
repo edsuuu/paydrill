@@ -1,0 +1,15 @@
+paydrill
+Copyright 2026 autores do paydrill
+
+Licenciado sob a Apache License, Version 2.0 (ver LICENSE).
+
+Material de terceiros neste repositório, com a licença ao lado do arquivo:
+
+- Departure Mono, de Helena Zhang, SIL Open Font License 1.1
+  (ui/fonts/LICENSE-DepartureMono.txt e site/fonts/LICENSE-DepartureMono.txt)
+- Pixelify Sans, The Pixelify Sans Project Authors, SIL Open Font License 1.1
+  (ui/fonts/LICENSE-PixelifySans.txt e site/fonts/LICENSE-PixelifySans.txt)
+- Lucide, ISC (ui/icons/LICENSE-Lucide.txt)
+
+As dependências instaladas pelo npm e pelo Composer estão em
+docs/licencas-terceiros.md.

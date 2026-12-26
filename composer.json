@@ -1,0 +1,41 @@
+{
+    "name": "paydrill/paydrill",
+    "description": "Cliente PHP e integração Laravel do paydrill, o simulador local de pagamentos.",
+    "type": "library",
+    "license": "Apache-2.0",
+    "require": {
+        "php": "^8.4",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "orchestra/testbench": "11.5.1",
+        "phpunit/phpunit": "12.5.50"
+    },
+    "autoload": {
+        "psr-4": {
+            "Paydrill\\": "php/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Paydrill\\Tests\\": "php/tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Paydrill\\Laravel\\PaydrillServiceProvider"
+            ],
+            "aliases": {
+                "Paydrill": "Paydrill\\Laravel\\Facades\\Paydrill"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
