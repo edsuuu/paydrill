@@ -88,6 +88,6 @@ Cada um é conferido por teste automático ou por evidência em `docs/validacao.
 
 ## Depende de terceiros ou do dono
 
-- Publicar no GitHub, no npm e no Packagist, e ligar o GitHub Pages. Até lá a instalação é pelo caminho local ou por `git+file`, as duas provadas.
-- A CI só roda de verdade depois da publicação; aqui vale `scripts/ci.sh`.
-- Node 26 e PHP diferente de 8.4 não são testados nesta máquina.
+- Publicar no npm e no Packagist. Até lá a instalação é pelo GitHub, pelo caminho local ou por `git+file`, as três provadas com o npm. O repositório e a página já estão no ar.
+- A CI roda no GitHub ([51912047987](https://github.com/edsuuu/paydrill/actions/runs/51912047987)); nesta máquina vale `scripts/ci.sh`.
+- PHP diferente de 8.4 não é testado. Node 24 e 26 passam na CI.
