@@ -1,0 +1,67 @@
+{
+  "id": "atk_exemplo",
+  "simulation": true,
+  "state": "finished",
+  "exit_code": 0,
+  "verdict": "Nenhuma duplicidade em 30 rodadas de cada ataque. Não configurado: estorno-duplo.",
+  "seed": 42,
+  "preflight": [
+    {
+      "step": "sonda",
+      "ok": true,
+      "message": "a sonda responde no formato combinado"
+    },
+    {
+      "step": "checkout",
+      "ok": true,
+      "message": "um checkout criou uma cobrança neste simulador (pedido-1)"
+    },
+    {
+      "step": "aviso",
+      "ok": true,
+      "message": "um aviso só foi creditado em cerca de 40 ms"
+    },
+    {
+      "step": "paralelismo",
+      "ok": true,
+      "message": "8 sondas de 100 ms ao mesmo tempo levaram 118 ms"
+    }
+  ],
+  "results": [
+    {
+      "attack": "aviso-duplicado",
+      "state": "ran",
+      "reason": null,
+      "rounds": 30,
+      "findings": [],
+      "inconclusive": []
+    },
+    {
+      "attack": "aviso-fora-de-ordem",
+      "state": "ran",
+      "reason": null,
+      "rounds": 30,
+      "findings": [],
+      "inconclusive": []
+    },
+    {
+      "attack": "cobranca-dupla",
+      "state": "ran",
+      "reason": null,
+      "rounds": 30,
+      "findings": [],
+      "inconclusive": []
+    },
+    {
+      "attack": "estorno-duplo",
+      "state": "not_configured",
+      "reason": "A configuração não tem refund.",
+      "rounds": 0,
+      "findings": [],
+      "inconclusive": []
+    }
+  ],
+  "measured_parallelism": 6.8,
+  "credit_ms": 40,
+  "repeat": "Para repetir: volte o banco do app ao início, suba o simulador com --seed 42 e rode o mesmo paydrill attack."
+}

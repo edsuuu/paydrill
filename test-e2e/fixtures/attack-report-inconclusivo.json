@@ -1,0 +1,67 @@
+{
+  "id": "atk_exemplo",
+  "simulation": true,
+  "state": "finished",
+  "exit_code": 2,
+  "verdict": "Inconclusivo: o app atende um pedido por vez (8 sondas de 100 ms ao mesmo tempo levaram 812 ms). Suba com vários processos: PHP_CLI_SERVER_WORKERS=8 php -S 127.0.0.1:8000 ou, em Laravel, PHP_CLI_SERVER_WORKERS=8 php artisan serve --no-reload.",
+  "seed": 42,
+  "preflight": [
+    {
+      "step": "sonda",
+      "ok": true,
+      "message": "a sonda responde no formato combinado"
+    },
+    {
+      "step": "checkout",
+      "ok": true,
+      "message": "um checkout criou uma cobrança neste simulador (pedido-1)"
+    },
+    {
+      "step": "aviso",
+      "ok": true,
+      "message": "um aviso só foi creditado em cerca de 40 ms"
+    },
+    {
+      "step": "paralelismo",
+      "ok": false,
+      "message": "o app atende um pedido por vez (8 sondas de 100 ms ao mesmo tempo levaram 812 ms). Suba com vários processos: PHP_CLI_SERVER_WORKERS=8 php -S 127.0.0.1:8000 ou, em Laravel, PHP_CLI_SERVER_WORKERS=8 php artisan serve --no-reload"
+    }
+  ],
+  "results": [
+    {
+      "attack": "aviso-duplicado",
+      "state": "ran",
+      "reason": null,
+      "rounds": 0,
+      "findings": [],
+      "inconclusive": []
+    },
+    {
+      "attack": "aviso-fora-de-ordem",
+      "state": "ran",
+      "reason": null,
+      "rounds": 0,
+      "findings": [],
+      "inconclusive": []
+    },
+    {
+      "attack": "cobranca-dupla",
+      "state": "ran",
+      "reason": null,
+      "rounds": 0,
+      "findings": [],
+      "inconclusive": []
+    },
+    {
+      "attack": "estorno-duplo",
+      "state": "ran",
+      "reason": null,
+      "rounds": 0,
+      "findings": [],
+      "inconclusive": []
+    }
+  ],
+  "measured_parallelism": 1.0,
+  "credit_ms": 40,
+  "repeat": "Para repetir: volte o banco do app ao início, suba o simulador com --seed 42 e rode o mesmo paydrill attack."
+}

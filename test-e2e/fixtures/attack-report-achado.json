@@ -1,0 +1,76 @@
+{
+  "id": "atk_exemplo",
+  "simulation": true,
+  "state": "finished",
+  "exit_code": 1,
+  "verdict": "O app creditou 2 vezes no pedido pedido-7 (aviso-duplicado, rodada 3). Achados: 1.",
+  "seed": 42,
+  "preflight": [
+    {
+      "step": "sonda",
+      "ok": true,
+      "message": "a sonda responde no formato combinado"
+    },
+    {
+      "step": "checkout",
+      "ok": true,
+      "message": "um checkout criou uma cobrança neste simulador (pedido-1)"
+    },
+    {
+      "step": "aviso",
+      "ok": true,
+      "message": "um aviso só foi creditado em cerca de 40 ms"
+    },
+    {
+      "step": "paralelismo",
+      "ok": true,
+      "message": "8 sondas de 100 ms ao mesmo tempo levaram 118 ms"
+    }
+  ],
+  "results": [
+    {
+      "attack": "aviso-duplicado",
+      "state": "ran",
+      "reason": null,
+      "rounds": 30,
+      "findings": [
+        {
+          "kind": "creditou_a_mais",
+          "reference": "pedido-7",
+          "round": 3,
+          "expected": 12900,
+          "actual": 25800,
+          "message": "creditou 2 vezes"
+        }
+      ],
+      "inconclusive": []
+    },
+    {
+      "attack": "aviso-fora-de-ordem",
+      "state": "ran",
+      "reason": null,
+      "rounds": 30,
+      "findings": [],
+      "inconclusive": []
+    },
+    {
+      "attack": "cobranca-dupla",
+      "state": "ran",
+      "reason": null,
+      "rounds": 30,
+      "findings": [],
+      "inconclusive": []
+    },
+    {
+      "attack": "estorno-duplo",
+      "state": "ran",
+      "reason": null,
+      "rounds": 30,
+      "findings": [],
+      "inconclusive": []
+    }
+  ],
+  "measured_parallelism": 6.8,
+  "credit_ms": 40,
+  "repeat": "Para repetir: volte o banco do app ao início, suba o simulador com --seed 42 e rode o mesmo paydrill attack."
+}
