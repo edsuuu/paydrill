@@ -1,5 +1,7 @@
 # paydrill: decisões
 
+> **Nota de 26/12/2026.** Cada entrada vale para a data dela. O que elas dizem não ter rodado por falta de publicação já rodou: a CI na `main` ([51912047987](https://github.com/edsuuu/paydrill/actions/runs/51912047987)), o Pages ([51912048127](https://github.com/edsuuu/paydrill/actions/runs/51912048127)) e `npm install github:edsuuu/paydrill`. O estado atual está em [validacao.md](validacao.md).
+
 Registro do que foi decidido sem aprovação humana, com o que foi executado para sustentar. As decisões de arquitetura, com alternativa e motivo, estão na tabela "Decisões" de `docs/arquitetura.md`.
 
 ## 23/12/2026, planejamento

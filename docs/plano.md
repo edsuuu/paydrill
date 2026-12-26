@@ -236,5 +236,5 @@ Ver `docs/objetivo.md`. Resumo: boleto, parcelamento, 3DS, pré-autorização, P
 
 ## Depende do dono
 
-- Publicar em `edsuuu/paydrill`, ligar o GitHub Pages e, se quiser instalação por nome, publicar no npm e no Packagist. O nome `paydrill` estava livre nos dois em 23/12/2026; não foi reservado.
-- A CI só roda depois da publicação. Node 26 e PHP diferente de 8.4 ficam por conta dela.
+- Se quiser instalação por nome, publicar no npm e no Packagist. O repositório e a página já estão no ar. O nome `paydrill` estava livre nos dois em 23/12/2026; não foi reservado.
+- PHP diferente de 8.4 não é testado. A CI passa com Node 24 e 26 e PHP 8.4 ([51912047987](https://github.com/edsuuu/paydrill/actions/runs/51912047987)).

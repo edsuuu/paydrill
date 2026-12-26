@@ -26,7 +26,7 @@ curl -X POST http://127.0.0.1:4490/_sim/charges/ch_1kuhuxej4x7/pay -H 'Content-T
 | `paydrill attack`, loja correta | "Nenhuma duplicidade em 30 rodadas de cada ataque.", código 0 |
 | `paydrill attack`, loja com `BUG=credito` | "O app creditou 7 vezes no pedido pedido-run_3hfp2rwyu5db (aviso-duplicado, rodada 1). Achados: 30.", código 1 |
 
-O clone foi da pasta local, não do GitHub.
+O clone foi da pasta local. Em 26/12/2026 o `git clone` do GitHub funcionou sem credencial, no commit `9ebc238`; os passos acima não foram refeitos a partir dele.
 
 ## Só com o docs/integracao.md (loja em PHP)
 
@@ -91,12 +91,11 @@ Clicar numa linha da fita logo ao abrir a tela dava erro: a linha chegava antes 
 
 ## O que não foi testado
 
-- **`pages.yml`:** nunca rodou. Só roda na `main`, e antes disso alguém precisa ligar o Pages no repositório (Settings, Pages, Source: GitHub Actions).
-- **GitHub Pages:** não ativado, nada publicado.
-- **npm e Packagist:** o pacote não foi publicado. A instalação foi provada pelo arquivo do `npm pack`, por `git+file://` e por repositório `path`.
+- **Página aberta num navegador pelo endereço público.** O `pages.yml` passou na execução [51912048127](https://github.com/edsuuu/paydrill/actions/runs/51912048127), e <https://edsuuu.github.io/paydrill/> responde 200 com o mesmo HTML da `main`; os testes abrem os arquivos do repositório.
+- **npm e Packagist:** o pacote não foi publicado. A instalação foi provada pelo arquivo do `npm pack`, por `git+file://`, por repositório `path` e, em 26/12/2026, por `npm install github:edsuuu/paydrill` (commit `9ebc238`: o comando abre a ajuda e o módulo carrega).
 - **PHP diferente de 8.4 e Laravel diferente de 13.**
 - **`banking`, `shopfold` e `seatpay`:** o guia foi escrito lendo o código deles; nenhum foi ligado ao paydrill.
-- **Windows.** Em Linux, a execução 51905156392 do `ci.yml` passou com Node 24 e 26 e PHP 8.4.
+- **Windows.** Em Linux, o `ci.yml` passou na `main` com Node 24 e 26 e PHP 8.4: execução [51912047987](https://github.com/edsuuu/paydrill/actions/runs/51912047987).
 - **Leitor de tela e aparelho de verdade.**
 - **A sonda dentro do Express.**
 - **Outra pessoa seguindo o guia.**
