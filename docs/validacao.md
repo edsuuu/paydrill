@@ -89,7 +89,7 @@ Na fita, `charge.paid` com status 200 e a resposta `{"received":true}`. O ataque
 
 ## O que não foi testado
 
-- **Página num navegador, ataque de verdade pela tela, prints e vídeo.** O GitHub Actions não começou o trabalho (execução 51897080636): a conta está com pagamento recusado ou no limite de gasto. Os passos para terminar estão em [provas/T8.md](provas/T8.md).
+- **Página num navegador, ataque de verdade pela tela, prints e vídeo.** O GitHub Actions não começou o trabalho (execuções 51897080636 e 51903115057): a conta está com pagamento recusado ou no limite de gasto. Os passos para terminar estão em [provas/T8.md](provas/T8.md).
 - **`ci.yml` e `pages.yml`:** nunca rodaram. Node 26 só apareceria ali.
 - **GitHub Pages:** não ativado, nada publicado.
 - **npm e Packagist:** o pacote não foi publicado. A instalação foi provada pelo arquivo do `npm pack`, por `git+file://` e por repositório `path`.
