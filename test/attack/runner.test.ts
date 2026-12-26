@@ -92,7 +92,7 @@ test('probe_without_hold_is_inconclusive', async (context) => {
 });
 
 test('failing_checkout_is_inconclusive', async (context) => {
-  Battle.expect((await Battle.fight(context, { victim: { checkoutStatus: 500 } })).report, 2, /checkout falhou \(status 500\)/);
+  Battle.expect((await Battle.fight(context, { victim: { checkoutStatus: 500 } })).report, 2, /checkout falhou \(status 500\).*dados de uma sessão anterior/);
   Battle.expect((await Battle.fight(context, { victim: { checkoutStatus: 419 } })).report, 2, /status 419; confira "headers"/);
 });
 

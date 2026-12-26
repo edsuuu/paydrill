@@ -82,7 +82,7 @@ Quatro passos, um pedido por vez. Enquanto não passam, nenhuma rajada sai. Se u
 | Passo | Mensagem quando para | O que fazer |
 |---|---|---|
 | sonda | "sonda ausente ou fora do formato" | registrar a rota da sonda; com `status 401`, conferir o segredo do aviso no app |
-| checkout | "checkout falhou" | conferir caminho e corpo; com 401, 403 ou 419, conferir `headers` |
+| checkout | "checkout falhou" | conferir caminho e corpo; com 401, 403 ou 419, conferir `headers`; com 500 ou 502 depois de reiniciar o simulador com a mesma semente, limpar o banco do app, que pode estar pedindo ao provedor uma cobrança da sessão anterior |
 | checkout | "o app não está usando o paydrill" | o checkout respondeu e nenhuma cobrança chegou aqui: conferir a URL e a chave do provedor no ambiente do app. Foi feito um pedido só, de propósito |
 | checkout | "o app guarda dados de uma sessão anterior com esta semente" | voltar o banco do app ao início ou subir o simulador com outra semente |
 | aviso | "nenhum aviso charge.paid saiu" | registrar o endereço de aviso com `--webhook` |
@@ -91,6 +91,8 @@ Quatro passos, um pedido por vez. Enquanto não passam, nenhuma rajada sai. Se u
 | paralelismo | "o app atende um pedido por vez" | subir com vários processos, com o comando que vem na mensagem |
 
 Um servidor de um processo só faz fila e esconde toda corrida. Por isso o passo do paralelismo existe: sem ele, o ataque daria "nenhuma duplicidade" a um app com defeito.
+
+O `php -S` com vários processos também junta parte da rajada num processo só, então cada rodada corre menos do que `parallel` sugere. É por isso que são 30 rodadas, e não uma.
 
 ## Os quatro ataques
 

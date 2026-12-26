@@ -179,8 +179,12 @@ export class AttackStage {
   static reference(reply: AppReply): string {
     const { reference } = reply.body;
     if (!AppClient.accepted(reply)) {
-      const hint = [401, 403, 419].includes(reply.status ?? 0) ? '; confira "headers" na configuração do ataque' : '';
-      throw new Inconclusive(`checkout falhou (${AppClient.describe(reply)}${hint})`);
+      if ([401, 403, 419].includes(reply.status ?? 0)) {
+        throw new Inconclusive(`checkout falhou (${AppClient.describe(reply)}; confira "headers" na configuração do ataque)`);
+      }
+      throw new Inconclusive(
+        `checkout falhou (${AppClient.describe(reply)}). Se o simulador foi reiniciado com a mesma semente, o app pode guardar dados de uma sessão anterior: limpe o banco ou use outra`,
+      );
     }
     if (typeof reference !== 'string' || reference === '' || reference.length > 255) {
       throw new Inconclusive(`checkout falhou (${AppClient.describe(reply)}, mas sem "reference" no JSON da resposta)`);
