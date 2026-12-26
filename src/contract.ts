@@ -276,7 +276,9 @@ export type TapeEntry =
 
 export type TapeLine = TapeLineBase & TapeEntry;
 
-export type AttackName = 'aviso-duplicado' | 'aviso-fora-de-ordem' | 'cobranca-dupla' | 'estorno-duplo';
+export const ATTACK_NAMES = ['aviso-duplicado', 'aviso-fora-de-ordem', 'cobranca-dupla', 'estorno-duplo'] as const;
+
+export type AttackName = (typeof ATTACK_NAMES)[number];
 
 export interface AttackRequest {
   method: 'POST' | 'PUT' | 'PATCH';
@@ -311,12 +313,31 @@ export interface AttackFinding {
 export interface AttackResult {
   attack: AttackName;
   state: 'ran' | 'not_configured';
+  /** Só em `not_configured`: o que falta na configuração. */
+  reason: string | null;
   rounds: number;
   findings: AttackFinding[];
   inconclusive: { round: number; reason: string }[];
 }
 
 export type AttackExitCode = 0 | 1 | 2 | 64;
+
+export type PreflightStep = 'sonda' | 'checkout' | 'aviso' | 'paralelismo';
+
+export interface AttackRound {
+  attack: AttackName;
+  round: number;
+  /** Valor de {{run}}. */
+  run: string;
+  /** Fração do valor pago que vira {{partial}}. */
+  share: number;
+}
+
+export interface AttackSchedule {
+  attack_id: string;
+  preflight_run: string;
+  rounds: AttackRound[];
+}
 
 export interface AttackReport {
   id: string;
@@ -325,7 +346,7 @@ export interface AttackReport {
   exit_code: AttackExitCode | null;
   verdict: string | null;
   seed: number;
-  preflight: { step: 'sonda' | 'checkout' | 'aviso' | 'paralelismo'; ok: boolean; message: string }[];
+  preflight: { step: PreflightStep; ok: boolean; message: string }[];
   results: AttackResult[];
   measured_parallelism: number | null;
   credit_ms: number | null;
@@ -368,6 +389,7 @@ export interface CommandBodies {
   'delivery.resend': { delivery_id: string };
   'delivery.hold': { on: boolean };
   'delivery.release': { event_id: string; copies: number };
+  'attack.start': { attacks: AttackName[]; rounds: number };
   'attack.note': AttackLine;
 }
 
@@ -393,6 +415,7 @@ export interface CommandResults {
   'delivery.resend': DeliveryLine;
   'delivery.hold': void;
   'delivery.release': DeliveryLine[];
+  'attack.start': AttackSchedule;
   'attack.note': void;
 }
 

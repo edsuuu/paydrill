@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import type { AttackRunner } from './attack/AttackRunner.ts';
 import { DELIVERY_PROFILES, VERSION } from './contract.ts';
 import type { JournalHeader, SimulatorState, StartLine } from './contract.ts';
 import { Journal } from './core/Journal.ts';
@@ -64,6 +65,10 @@ export class Simulator {
     return this.session.deliveries;
   }
 
+  get attack(): AttackRunner {
+    return this.session.attack;
+  }
+
   startLine(): StartLine {
     return { url: this.url, ...this.kernel.keys, seed: this.kernel.seed };
   }
@@ -92,6 +97,7 @@ export class Simulator {
 
   /** Começa uma sessão limpa no mesmo endereço, com a mesma semente ou outra. */
   reset(seed: number = this.kernel.seed): void {
+    this.attack.abort();
     this.sender.abort();
     const header = this.newHeader(seed);
     this.session = new Session(header, this.ports());
@@ -106,6 +112,7 @@ export class Simulator {
     }
     this.closed = true;
     clearTimeout(this.wakeUp);
+    this.attack.abort();
     this.sender.abort();
     await this.server.close();
     if (this.file?.isOpen()) {
@@ -118,6 +125,7 @@ export class Simulator {
     const host = WILDCARD_HOSTS.includes(this.options.host) ? '127.0.0.1' : this.options.host;
     this.url = `http://${host.includes(':') ? `[${host}]` : host}:${port}`;
     this.file?.open(this.header());
+    this.releaseInterruptedAttack();
     for (const deliveryId of this.deliveries.unanswered()) {
       this.kernel.apply('delivery.result', {
         delivery_id: deliveryId,
@@ -130,6 +138,13 @@ export class Simulator {
     }
     this.applyStartOptions();
     this.scheduleWakeUp();
+  }
+
+  /** O processo morreu no meio de um ataque: sem soltar, a sessão retomada reteria todo aviso para sempre. */
+  private releaseInterruptedAttack(): void {
+    if (this.deliveries.holding) {
+      this.kernel.apply('delivery.hold', { on: false });
+    }
   }
 
   private header(): JournalHeader {

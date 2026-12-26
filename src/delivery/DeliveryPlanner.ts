@@ -43,10 +43,10 @@ export class DeliveryPlanner implements KernelModule {
     'delivery.window': (body) => this.closeWindow(body.endpoint_id),
   };
   profile: DeliveryProfile = DELIVERY_PROFILES.ordenado;
+  holding = false;
   private readonly queues = new Map<string, EndpointQueue>();
   private readonly deliveries = new Map<string, DeliveryLine>();
   private readonly kernel: Kernel;
-  private holding = false;
 
   constructor(kernel: Kernel) {
     this.kernel = kernel;

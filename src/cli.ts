@@ -9,7 +9,7 @@ const USAGE = `paydrill ${VERSION}: simulador local de pagamentos. Nenhum dinhei
 
   paydrill [serve] [opções]     sobe o simulador
   paydrill replay <diário>      repete um diário e confere o hash
-  paydrill attack <config>      ataca o seu app com avisos e pedidos ao mesmo tempo
+  paydrill attack [opções]      ataca o seu app com avisos e pedidos ao mesmo tempo
   paydrill cards                lista os cartões de teste
 
 Opções do serve:
@@ -21,7 +21,19 @@ Opções do serve:
   --clock auto|manual    modo do relógio
   --start iso            horário virtual inicial
   --host endereço        onde escuta (padrão 127.0.0.1)
-  --allow-host nome      host de fora aceito como endpoint ou alvo; pode repetir`;
+  --allow-host nome      host de fora aceito como endpoint ou alvo; pode repetir
+
+Opções do attack:
+  --config arquivo       o que atacar (paydrill.attack.json)
+  --sim url              onde está o simulador (padrão http://127.0.0.1:4490)
+  --rounds N             rodadas de cada ataque
+  --parallel N           pedidos ao mesmo tempo, até 64
+  --settle ms            quanto o valor precisa ficar parado
+  --wait ms              quanto esperar o app processar um aviso
+  --only nome            só este ataque; pode repetir
+  --json                 relatório em JSON
+
+  Códigos: 0 nenhuma duplicidade, 1 achado, 2 inconclusivo, 64 configuração ou alvo recusado`;
 
 const EXIT_USAGE = 64;
 
