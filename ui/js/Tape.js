@@ -244,7 +244,7 @@ export class Tape {
           'button',
           { class: 'what', type: 'button', 'aria-haspopup': 'dialog', on: { click: () => this.onOpen(object) } },
           Dom.make('strong', { text: Words.event(event.type) }),
-          Dom.make('span', { text: Words.money(object.amount) }),
+          Dom.make('span', { text: Words.money(Words.amount(event.type, object)) }),
         ),
         Dom.make('p', { class: 'reference', text: object.reference }),
         (stamps.length > 0 || isCulprit) &&

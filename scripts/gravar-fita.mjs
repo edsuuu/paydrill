@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PaydrillClient, SimControl } from 'paydrill';
 import { Simulator } from 'paydrill/server';
+import { Words } from '../ui/js/Words.js';
 import { PrintedTape } from './PrintedTape.mjs';
 import { Sandbox } from './Sandbox.mjs';
 
@@ -103,7 +104,7 @@ class TapeRecorder {
       .sort((first, second) => first.delivery_order - second.delivery_order)
       .map(({ id, event_id: eventId, anomalies, status }) => {
         const { sequence, type, created_at: at, data } = events.get(eventId);
-        return { sequence, type, amount: data.object.amount, at, anomalies, status, effect: this.effects.get(id) };
+        return { sequence, type, amount: Words.amount(type, data.object), at, anomalies, status, effect: this.effects.get(id) };
       });
     const { credited, refunded } = await this.balance(reference);
     const { data: charges } = await this.client.charges.list({ reference });

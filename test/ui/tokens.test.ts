@@ -79,3 +79,11 @@ test('amount_typed_by_person_becomes_cents', async () => {
     assert.equal(Words.cents(text), cents, text);
   }
 });
+
+test('refunded_charge_shows_what_was_given_back', async () => {
+  const { Words } = await import(new URL('../../ui/js/Words.js', import.meta.url).href);
+  const charge = { amount: 12_900, amount_refunded: 2_900 };
+  assert.equal(Words.amount('charge.refunded', charge), 2_900);
+  assert.equal(Words.amount('charge.paid', charge), 12_900);
+  assert.equal(Words.amount('refund.succeeded', { amount: 1_500 }), 1_500);
+});

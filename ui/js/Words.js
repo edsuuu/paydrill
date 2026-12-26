@@ -51,6 +51,11 @@ export class Words {
     return EVENTS[type]?.[1] ?? type;
   }
 
+  /** No estorno, o valor da linha é o que já foi devolvido, não o da cobrança inteira. */
+  static amount(type, object) {
+    return type === 'charge.refunded' ? object.amount_refunded : object.amount;
+  }
+
   static status(status) {
     return STATUSES[status] ?? status;
   }
