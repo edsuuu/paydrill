@@ -101,3 +101,22 @@ Nada além de `docs/` existe ainda: as nove tarefas do plano estão por fazer. F
 | CI | "Só roda depois da publicação" | O workflow de telas já roda na branch. `ci.yml` e `pages.yml` são escritos, mas Pages e publicação continuam com o dono | O remoto privado já aceita Actions; os minutos são limitados, então as mudanças de tela vão juntas |
 
 Não testado neste planejamento: se o Actions está ligado no repositório remoto e quantos minutos restam. A primeira etapa com tela (T7) descobre no primeiro envio; se não rodar, a prova de tela fica escrita como não executada.
+
+## 25/12/2026, T1 (núcleo, Pix, aviso assinado e repetição)
+
+| Decisão | Alternativa | Motivo |
+|---|---|---|
+| Relógio `manual` só dispara o que venceu quando alguém avança. Aviso criado com o relógio parado espera, e `{"advance":"0s"}` o solta | Entregar na hora o que vence no instante atual | O critério 16 diz que em `manual` nada é entregue até avançar |
+| Só resultado aceito fica guardado na chave de idempotência; pedido recusado pode ser refeito com a mesma chave | Guardar também a recusa | A recusa não criou nada, então refazer não duplica, e o app não fica preso num erro que já passou |
+| Pedido repetido pela chave não entra no diário | Gravar tudo | Não muda estado. Os 120 pedidos do teste viram 40 comandos |
+| Ao encerrar, o simulador grava um ponto de conferência extra | Só a cada 100 comandos | Sem ele, `replay` de uma sessão curta não teria com o que comparar |
+| Ao continuar um diário, o relógio virtual segue de onde parou | Somar o tempo em que o processo ficou fora | O diário não guarda o deslocamento, e um Pix não deve vencer com o simulador desligado. Depois de reiniciar, o horário virtual fica atrás do de parede |
+| `--seed` ou `--start` diferentes do que está no diário recusam a subida; `--clock` e `--profile` valem a partir dali | Ignorar em silêncio | Semente e início são o que torna o diário repetível |
+| Arquivo que não começa como diário é recusado e não é tocado, mesmo com uma linha só | Tratar como linha cortada e truncar | `--journal` apontado por engano para outro arquivo apagaria o conteúdo |
+| Nova tentativa mantém o identificador da entrega e sobe `attempt`; cada envio recebe um `delivery_order` novo | Uma entrega nova por tentativa | É o que o cabeçalho `X-paydrill-Attempt` descreve |
+| O núcleo guarda o caminho do QR sem o endereço; o endereço entra na saída | Endereço completo no estado | A porta muda a cada subida e mudaria o hash da mesma sessão |
+| Conferência do `Host` pelo nome, sem a porta; fora de loopback aceita também endereço IP | Nome e porta | Quem troca DNS usa nome, não IP; com porta mapeada a conferência recusaria uso legítimo. `Origin` é comparado inteiro |
+| Alvo local conferido no registro e de novo ao conectar | Só no registro | O nome pode mudar de endereço entre um e outro |
+| Perfil é `{duplicate, duplicate_chance, gap_ms, delay_ms, delay_chance, reorder_window_ms, drop}`, com `duplicate: 1` no `ordenado` | O objeto sem as chances | O `caos` duplica e atrasa em 25% dos casos, o que o objeto sem chance não dizia |
+| `Simulator.reset()` já existe; a rota `/_sim/reset` responde 501 até a T3 | Deixar tudo para a T3 | A T3 não edita `simulator.ts` |
+| Opção inválida no CLI sai com 64; porta ocupada, com 1 | Tudo com 1 | É o código que o ataque já usa para configuração inválida |

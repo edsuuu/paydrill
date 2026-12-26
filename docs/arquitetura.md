@@ -31,9 +31,12 @@ src/
   simulator.ts             Simulator.start(opções): sobe tudo no mesmo processo
   cli.ts                   escolhe o comando
   cli/                     ServeCommand.ts, ReplayCommand.ts, AttackCommand.ts, CardsCommand.ts
+  SimulatorOptions.ts      opções de subida lidas e validadas (CLI e Simulator.start)
+  Session.ts               monta núcleo + entrega + ataque; o simulador e o `replay` usam a mesma
+  JournalFile.ts           o diário no disco (o formato é de core/Journal.ts)
   core/                    domínio puro, sem rede, disco ou relógio de parede
     Kernel.ts              relógio virtual, sorteio, timers, diário, fita, hash
-    Journal.ts  SeededRandom.ts  StateTable.ts
+    Journal.ts  Tape.ts  SeededRandom.ts  StateTable.ts  Refusal.ts
     Charges.ts  TestCards.ts  BrCode.ts  Refunds.ts  Disputes.ts
     Subscriptions.ts  Idempotency.ts
   delivery/
@@ -42,6 +45,9 @@ src/
     Signature.ts           assinar e conferir (servidor e biblioteca usam a mesma)
     LocalTarget.ts         regra de alvo local
   http/
+    Route.ts  Input.ts     tipo da rota; leitura e validação do corpo
+    PublicJson.ts          JSON de saída, com o endereço do QR completo
+    StaticFiles.ts         arquivos de ui/ por lista fixa
     Server.ts              node:http, tabela de rotas, limites e a guarda de /_sim (Host, Origin, Content-Type, chave)
     ApiRoutes.ts           /v1 de cobrança, token, estorno, assinatura, contestação
     EndpointRoutes.ts      /v1/webhook_endpoints e /v1/events
@@ -51,7 +57,7 @@ src/
   attack/
     AttackPlan.ts  AttackRunner.ts  AttackOracle.ts  AttackConfig.ts
   client/                  biblioteca TypeScript
-    PaytwiceClient.ts  Webhook.ts  SimControl.ts  Probe.ts  index.ts
+    PaydrillClient.ts  Webhook.ts  SimControl.ts  Probe.ts  index.ts
 ui/                        tela estática servida em / (index.html, css/, js/, fonts/, icons/)
 design/design-system.html  tokens e componentes vivos
 php/src/                   biblioteca PHP (paydrill\) e php/src/Laravel/
@@ -373,12 +379,12 @@ Mesmos nomes nas duas, para a documentação servir às duas.
 
 | TypeScript (`paydrill`) | PHP (`paydrill\`) |
 |---|---|
-| `new PaytwiceClient({baseUrl, apiKey})` com `charges`, `refunds`, `subscriptions`, `disputes`, `events`, `webhookEndpoints`, `tokens` | `new Client($baseUrl, $apiKey)` com os mesmos grupos |
+| `new PaydrillClient({baseUrl, apiKey})` com `charges`, `refunds`, `subscriptions`, `disputes`, `events`, `webhookEndpoints`, `tokens` | `new Client($baseUrl, $apiKey)` com os mesmos grupos |
 | `Webhook.verify({rawBody, headers, secret, toleranceSeconds?, now?})` → evento ou `SignatureError` | `Webhook::verify($rawBody, $headers, $secret, $tolerance, $now)` → `Event` ou `SignatureException` |
 | `Probe.handler({secret, lookup})` e `Probe.respond({target, headers, secret}, lookup)`: respondem `401` sem assinatura válida | `Probe::respond($target, $headers, $secret, $lookup)` igual |
 | `new SimControl(baseUrl)`: `advance`, `setProfile`, `pay`, `review`, `openDispute`, `resolveDispute`, `state`, `reset` | `SimControl` igual |
 | `Simulator.start(opções)` em `paydrill/server` | não há: o teste PHP sobe o processo |
-| | Laravel: `PaytwiceServiceProvider` (descoberto), `config/paydrill.php` lendo `.env`, middleware `VerifyWebhook`, facade `paydrill`; `paydrill::probe($request, $lookup)` usa o segredo da configuração e responde `404` quando o ambiente é `production` |
+| | Laravel: `PaydrillServiceProvider` (descoberto), `config/paydrill.php` lendo `.env`, middleware `VerifyWebhook`, facade `paydrill`; `paydrill::probe($request, $lookup)` usa o segredo da configuração e responde `404` quando o ambiente é `production` |
 
 O cliente PHP usa `ext-curl` direto, sem dependência, para servir fora do Laravel. Todo método de escrita aceita a chave de idempotência. Erro da API vira `ApiError` / `ApiException` com `code`, `status` e `currentStatus`.
 
