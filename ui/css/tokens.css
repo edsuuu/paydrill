@@ -1,0 +1,77 @@
+@font-face {
+  font-family: 'Departure Mono';
+  src: url('../fonts/DepartureMono-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-weight: 500;
+  src: url('../fonts/PixelifySans-Medium.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  --bg: #111111;
+  --text: #f4f4f0;
+  --text-soft: #a6a6a0;
+  --accent: #29c5e6;
+  --on-accent: #021a20;
+  --line: #2e2e2e;
+  --key: #242424;
+  --key-edge: #000000;
+  --field: #1a1a1a;
+  --field-line: #8a8a84;
+  --paper-outline: transparent;
+
+  --screen: #04161b;
+  --screen-text: #29c5e6;
+  --slot: #000000;
+
+  --paper: #f7f6f1;
+  --paper-picked: #dceef1;
+  --ink: #111111;
+  --ink-soft: #55554f;
+  --stamp: #006b80;
+  --cut: #8d8d86;
+
+  --font-screen: 'Pixelify Sans', ui-monospace, Menlo, Consolas, monospace;
+  --font-print: 'Departure Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --size-print: 0.9375rem;
+  --size-screen: 1rem;
+  --size-title: 1.5rem;
+
+  --tape: 20rem;
+  --touch: 2.75rem;
+  --radius-key: 6px;
+  --key-drop: 3px;
+  --feed: 1.375rem;
+  --print-ms: 180;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --bg: #ddddd8;
+    --text: #111111;
+    --text-soft: #474744;
+    --accent: #006b80;
+    --on-accent: #ffffff;
+    --line: #a9a9a3;
+    --key: #f1f1ec;
+    --key-edge: #a9a9a3;
+    --field: #ffffff;
+    --field-line: #6b6b66;
+    --paper-outline: #111111;
+  }
+}
+
+@media (min-width: 105rem) {
+  :root {
+    font-size: 118.75%;
+  }
+}
