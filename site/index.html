@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paydrill: o aviso de pagamento em dobro e fora de ordem, no seu computador</title>
+<meta name="description" content="Simulador local de pagamentos com Pix, cartão de teste, estorno e aviso duplicado, atrasado ou fora de ordem. O modo ataque confere se o seu sistema cobrou uma vez só.">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ddddd8" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/PixelifySans-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="fita.js"></script>
+</head>
+<body>
+<a class="skip" href="#cobranca">Ir para o conteúdo</a>
+
+<header class="machine" id="machine">
+  <nav aria-label="Seções">
+    <a class="key" href="#cobranca"><b>1</b> cobrar</a>
+    <a class="key" href="#duplicado"><b>2</b> duplicar</a>
+    <a class="key" href="#fora-de-ordem"><b>3</b> embaralhar</a>
+    <a class="key" href="#ataque"><b>4</b> atacar</a>
+    <a class="key" href="#relogio"><b>5</b> relógio</a>
+    <a class="key" href="#instalar">instalar</a>
+  </nav>
+  <a class="name" href="#topo">paydrill</a>
+</header>
+
+<main id="topo">
+
+<section class="act cover" aria-labelledby="title">
+  <div class="tell">
+    <h1 id="title">O mesmo aviso de pagamento chega duas vezes, e na ordem errada</h1>
+    <p class="caption" aria-hidden="true">ordem certa</p>
+  </div>
+  <div class="paper head">
+    <p class="brand">paydrill</p>
+    <p>simulação, sem valor</p>
+    <p>loja-ts, pedido-1, semente 42</p>
+  </div>
+  <div class="how">
+    <p>O paydrill é um provedor de pagamentos de mentira que roda no seu computador. Ele cobra Pix e cartão de teste, embaralha os avisos de propósito e confere se o seu sistema cobrou uma vez só.</p>
+    <p class="caption">o que a loja fez</p>
+  </div>
+  <!-- fita:capa -->
+<div class="print">
+<div class="rail" style="--rows:4" aria-hidden="true">
+<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path class="crossed" data-row="3" d="M0 5H5L95 35H100"/><path data-row="1" d="M0 20H5L95 15H100"/><path data-row="2" d="M0 20H5L95 25H100"/><path class="crossed" data-row="0" d="M0 35H5L95 5H100"/></svg>
+<span class="far crossed" style="--at:0.5">1 criado</span>
+<span class="far" style="--at:2">2 pago</span>
+<span class="far crossed" style="--at:3.5">3 estorno</span>
+<span class="near" data-row="0" style="--at:0.5">1</span>
+<span class="near" data-row="1" style="--at:1.5">2</span>
+<span class="near" data-row="2" style="--at:2.5">3</span>
+<span class="near" data-row="3" style="--at:3.5">4</span>
+</div>
+<ol class="lines">
+<li class="entry" data-row="0">
+<div class="paper"><p class="meta"><span>emitido 3</span> <time datetime="2026-01-15T14:02:08.000Z">11:02:08</time></p>
+<p class="what"><strong>estorno feito</strong> <span>R$ 20,00</span></p><p class="stamps"><span class="stamp">FORA DE ORDEM</span></p></div>
+<p class="answer">estornou R$ 20,00 <small>status 200</small></p>
+</li>
+<li class="entry" data-row="1">
+<div class="paper"><p class="meta"><span>emitido 2</span> <time datetime="2026-01-15T14:02:07.000Z">11:02:07</time></p>
+<p class="what"><strong>pago</strong> <span>R$ 49,90</span></p><p class="stamps"><span class="stamp">FORA DE ORDEM</span></p></div>
+<p class="answer">creditou R$ 49,90 <small>status 200</small></p>
+</li>
+<li class="entry" data-row="2">
+<div class="paper"><p class="meta"><span>emitido 2</span> <time datetime="2026-01-15T14:02:07.000Z">11:02:07</time></p>
+<p class="what"><strong>pago</strong> <span>R$ 49,90</span></p><p class="stamps"><span class="stamp">DUPLICADO ×2</span><span class="stamp">FORA DE ORDEM</span></p></div>
+<p class="answer">já conhecia este aviso e ignorou <small>status 200</small></p>
+</li>
+<li class="entry" data-row="3">
+<div class="paper"><p class="meta"><span>emitido 1</span> <time datetime="2026-01-15T14:02:05.000Z">11:02:05</time></p>
+<p class="what"><strong>cobrança criada</strong> <span>R$ 49,90</span></p><p class="stamps"><span class="stamp">FORA DE ORDEM</span></p></div>
+<p class="answer">não mexeu no saldo <small>status 200</small></p>
+</li>
+</ol>
+</div>
+<dl class="paper total"><div><dt>pago menos estornado</dt><dd>R$ 29,90</dd></div><div><dt>saldo na loja</dt><dd>R$ 29,90</dd></div></dl>
+<!-- /fita:capa -->
+  <p class="again"><button class="key" id="again" type="button" hidden>Imprimir de novo</button></p>
+</section>
+
+<section class="act" id="cobranca" aria-labelledby="cobranca-title">
+  <h2 class="paper head" id="cobranca-title">cobrar</h2>
+  <div class="tell">
+    <p>Seu sistema cria a cobrança pela API e você faz o papel do cliente: paga, estorna ou contesta pela tela.</p>
+    <p>Em ordem, cada aviso chega uma vez e a loja credita uma vez. É o caso fácil.</p>
+  </div>
+  <div class="how">
+    <pre tabindex="0" aria-label="Exemplo em TypeScript"><code>const charge = await client.charges.create(
+  { method: 'pix',
+    amount: 4990,
+    reference: 'pedido-1' },
+  { idempotencyKey: 'checkout:pedido-1' },
+);</code></pre>
+  </div>
+  <!-- fita:cobranca -->
+<div class="print">
+<div class="rail" style="--rows:2" aria-hidden="true">
+<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path data-row="0" d="M0 5H5L95 5H100"/><path data-row="1" d="M0 15H5L95 15H100"/></svg>
+<span class="far" style="--at:0.5">1 criado</span>
+<span class="far" style="--at:1.5">2 pago</span>
+<span class="near" data-row="0" style="--at:0.5">1</span>
+<span class="near" data-row="1" style="--at:1.5">2</span>
+</div>
+<ol class="lines">
+<li class="entry" data-row="0">
+<div class="paper"><p class="meta"><span>emitido 1</span> <time datetime="2026-01-15T14:02:05.000Z">11:02:05</time></p>
+<p class="what"><strong>cobrança criada</strong> <span>R$ 49,90</span></p></div>
+<p class="answer">não mexeu no saldo <small>status 200</small></p>
+</li>
+<li class="entry" data-row="1">
+<div class="paper"><p class="meta"><span>emitido 2</span> <time datetime="2026-01-15T14:02:09.000Z">11:02:09</time></p>
+<p class="what"><strong>pago</strong> <span>R$ 49,90</span></p></div>
+<p class="answer">creditou R$ 49,90 <small>status 200</small></p>
+</li>
+</ol>
+</div>
+<dl class="paper total"><div><dt>pago menos estornado</dt><dd>R$ 49,90</dd></div><div><dt>saldo na loja</dt><dd>R$ 49,90</dd></div></dl>
+<!-- /fita:cobranca -->
+  <div class="tell cards">
+    <h3>Cartões que só existem aqui</h3>
+    <dl>
+      <div><dt>tok_aprovado</dt><dd>aprovado na hora</dd></div>
+      <div><dt>tok_recusado_saldo</dt><dd>saldo insuficiente</dd></div>
+      <div><dt>tok_recusado_fraude</dt><dd>suspeita de fraude</dd></div>
+      <div><dt>tok_analise_aprova</dt><dd>em análise, aprovado em 10 minutos</dd></div>
+      <div><dt>tok_contestacao</dt><dd>aprovado, contestado em 7 dias</dd></div>
+      <div><dt>tok_renovacao_recusada</dt><dd>assinatura que falha na renovação</dd></div>
+    </dl>
+    <p>São dez ao todo. Os números começam com 000000, faixa que nenhum banco emite, e qualquer outro cartão é recusado sem ser gravado.</p>
+  </div>
+  <div class="paper code">
+    <img src="midia/qr.svg" width="240" height="264" alt="QR do Pix de simulação do pedido-1" loading="lazy">
+    <p>A chave é simulacao@paydrill.invalid. Nenhum banco paga este QR.</p>
+  </div>
+  <figure class="how">
+    <img src="midia/tela-segunda-via.png" width="768" height="1400" alt="Segunda via de um pedido no simulador, com o QR do Pix, o copia e cola, a linha do tempo e o botão de pagar" loading="lazy">
+    <figcaption>A segunda via de cada pedido, na tela do simulador</figcaption>
+  </figure>
+</section>
+
+<section class="act" id="duplicado" aria-labelledby="duplicado-title">
+  <h2 class="paper head" id="duplicado-title">duplicar</h2>
+  <div class="tell">
+    <p>O provedor manda o aviso outra vez quando acha que você não ouviu. As duas cópias têm o mesmo evento e podem chegar no mesmo instante.</p>
+    <p>Perguntar antes "já vi este aviso?" não resolve: as duas cópias perguntam juntas, e as duas ouvem não.</p>
+  </div>
+  <div class="how">
+    <p>Marque o aviso e credite na mesma transação. A chave única recusa a segunda cópia.</p>
+    <pre tabindex="0" aria-label="Exemplo em Laravel"><code>DB::transaction(function () use ($event) {
+  $isNew = DB::table('processed_events')
+    ->insertOrIgnore(['id' => $event->id]);
+
+  if ($isNew === 0) {
+    return;
+  }
+  // credite aqui
+});</code></pre>
+  </div>
+  <!-- fita:duplicado -->
+<div class="print">
+<div class="rail" style="--rows:4" aria-hidden="true">
+<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path data-row="0" d="M0 10H5L95 5H100"/><path data-row="1" d="M0 10H5L95 15H100"/><path data-row="2" d="M0 30H5L95 25H100"/><path data-row="3" d="M0 30H5L95 35H100"/></svg>
+<span class="far" style="--at:1">1 criado</span>
+<span class="far" style="--at:3">2 pago</span>
+<span class="near" data-row="0" style="--at:0.5">1</span>
+<span class="near" data-row="1" style="--at:1.5">2</span>
+<span class="near" data-row="2" style="--at:2.5">3</span>
+<span class="near" data-row="3" style="--at:3.5">4</span>
+</div>
+<ol class="lines">
+<li class="entry" data-row="0">
+<div class="paper"><p class="meta"><span>emitido 1</span> <time datetime="2026-01-15T14:02:05.000Z">11:02:05</time></p>
+<p class="what"><strong>cobrança criada</strong> <span>R$ 49,90</span></p></div>
+<p class="answer">não mexeu no saldo <small>status 200</small></p>
+</li>
+<li class="entry" data-row="1">
+<div class="paper"><p class="meta"><span>emitido 1</span> <time datetime="2026-01-15T14:02:05.000Z">11:02:05</time></p>
+<p class="what"><strong>cobrança criada</strong> <span>R$ 49,90</span></p><p class="stamps"><span class="stamp">DUPLICADO ×2</span></p></div>
+<p class="answer">não mexeu no saldo <small>status 200</small></p>
+</li>
+<li class="entry" data-row="2">
+<div class="paper"><p class="meta"><span>emitido 2</span> <time datetime="2026-01-15T14:02:09.000Z">11:02:09</time></p>
+<p class="what"><strong>pago</strong> <span>R$ 49,90</span></p></div>
+<p class="answer">creditou R$ 49,90 <small>status 200</small></p>
+</li>
+<li class="entry" data-row="3">
+<div class="paper"><p class="meta"><span>emitido 2</span> <time datetime="2026-01-15T14:02:09.000Z">11:02:09</time></p>
+<p class="what"><strong>pago</strong> <span>R$ 49,90</span></p><p class="stamps"><span class="stamp">DUPLICADO ×2</span></p></div>
+<p class="answer">já conhecia este aviso e ignorou <small>status 200</small></p>
+</li>
+</ol>
+</div>
+<dl class="paper total"><div><dt>pago menos estornado</dt><dd>R$ 49,90</dd></div><div><dt>saldo na loja</dt><dd>R$ 49,90</dd></div></dl>
+<!-- /fita:duplicado -->
+</section>
+
+<section class="act" id="fora-de-ordem" aria-labelledby="fora-de-ordem-title">
+  <h2 class="paper head" id="fora-de-ordem-title">embaralhar</h2>
+  <div class="tell">
+    <p>O estorno pode ser avisado antes do pagamento. Quem grava só o último aviso que chegou termina com o pedido "criado" depois de pago e estornado.</p>
+    <p>Cada cobrança leva um número de versão que só sobe. Descarte a versão menor que a sua, nunca a igual.</p>
+  </div>
+  <div class="how profiles">
+    <h3>Você escolhe como o aviso chega</h3>
+    <dl>
+      <div><dt>ordenado</dt><dd>um de cada vez, na ordem</dd></div>
+      <div><dt>duplicado</dt><dd>duas cópias juntas</dd></div>
+      <div><dt>atrasado</dt><dd>30 segundos depois</dd></div>
+      <div><dt>fora-de-ordem</dt><dd>do último para o primeiro</dd></div>
+      <div><dt>nunca</dt><dd>não sai, até você reenviar</dd></div>
+      <div><dt>caos</dt><dd>um pouco de tudo, sorteado pela semente</dd></div>
+    </dl>
+  </div>
+  <!-- fita:fora-de-ordem -->
+<div class="print">
+<div class="rail" style="--rows:4" aria-hidden="true">
+<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path class="crossed" data-row="3" d="M0 5H5L95 35H100"/><path class="crossed" data-row="2" d="M0 15H5L95 25H100"/><path class="crossed" data-row="1" d="M0 25H5L95 15H100"/><path class="crossed" data-row="0" d="M0 35H5L95 5H100"/></svg>
+<span class="far crossed" style="--at:0.5">1 criado</span>
+<span class="far crossed" style="--at:1.5">2 pago</span>
+<span class="far crossed" style="--at:2.5">3 estorno</span>
+<span class="far crossed" style="--at:3.5">4 estornado</span>
+<span class="near" data-row="0" style="--at:0.5">1</span>
+<span class="near" data-row="1" style="--at:1.5">2</span>
+<span class="near" data-row="2" style="--at:2.5">3</span>
+<span class="near" data-row="3" style="--at:3.5">4</span>
+</div>
+<ol class="lines">
+<li class="entry" data-row="0">
+<div class="paper"><p class="meta"><span>emitido 4</span> <time datetime="2026-01-15T14:02:07.000Z">11:02:07</time></p>
+<p class="what"><strong>cobrança estornada</strong> <span>R$ 49,90</span></p><p class="stamps"><span class="stamp">FORA DE ORDEM</span></p></div>
+<p class="answer">não mexeu no saldo <small>status 200</small></p>
+</li>
+<li class="entry" data-row="1">
+<div class="paper"><p class="meta"><span>emitido 3</span> <time datetime="2026-01-15T14:02:07.000Z">11:02:07</time></p>
+<p class="what"><strong>estorno feito</strong> <span>R$ 15,00</span></p><p class="stamps"><span class="stamp">FORA DE ORDEM</span></p></div>
+<p class="answer">estornou R$ 15,00 <small>status 200</small></p>
+</li>
+<li class="entry" data-row="2">
+<div class="paper"><p class="meta"><span>emitido 2</span> <time datetime="2026-01-15T14:02:05.000Z">11:02:05</time></p>
+<p class="what"><strong>pago</strong> <span>R$ 49,90</span></p><p class="stamps"><span class="stamp">FORA DE ORDEM</span></p></div>
+<p class="answer">creditou R$ 49,90 <small>status 200</small></p>
+</li>
+<li class="entry" data-row="3">
+<div class="paper"><p class="meta"><span>emitido 1</span> <time datetime="2026-01-15T14:02:05.000Z">11:02:05</time></p>
+<p class="what"><strong>cobrança criada</strong> <span>R$ 49,90</span></p><p class="stamps"><span class="stamp">FORA DE ORDEM</span></p></div>
+<p class="answer">não mexeu no saldo <small>status 200</small></p>
+</li>
+</ol>
+</div>
+<dl class="paper total"><div><dt>pago menos estornado</dt><dd>R$ 34,90</dd></div><div><dt>saldo na loja</dt><dd>R$ 34,90</dd></div></dl>
+<!-- /fita:fora-de-ordem -->
+</section>
+
+<section class="act" id="ataque" aria-labelledby="ataque-title">
+  <h2 class="paper head" id="ataque-title">atacar</h2>
+  <div class="tell">
+    <p>O ataque manda oito cópias de uma vez, por trinta rodadas, e depois pergunta ao seu sistema quanto ele creditou e estornou.</p>
+    <dl>
+      <div><dt>aviso duplicado</dt><dd>creditou duas vezes?</dd></div>
+      <div><dt>aviso fora de ordem</dt><dd>o saldo bate no fim?</dd></div>
+      <div><dt>cobrança dupla</dt><dd>oito cliques viram uma cobrança?</dd></div>
+      <div><dt>estorno duplo</dt><dd>o mesmo pedido devolve uma vez?</dd></div>
+    </dl>
+    <p>Quando não dá para medir, ele responde "inconclusivo" e diz por quê. Nunca diz que o sistema é seguro.</p>
+  </div>
+  <!-- fita:ataque-achado -->
+<div class="paper round">
+<p>loja-ts com BUG=credito</p>
+<ul>
+<li>aviso-duplicado 1: creditou 8 vezes</li>
+<li>aviso-duplicado 2: creditou 8 vezes</li>
+<li>aviso-duplicado 3: creditou 8 vezes</li>
+<li>e mais 27 rodadas</li>
+</ul>
+<p class="verdict">O app creditou 8 vezes no pedido pedido-run_3gmfs4nbnes (aviso-duplicado, rodada 1). Achados: 30.</p>
+</div>
+<!-- /fita:ataque-achado -->
+  <!-- fita:ataque-limpo -->
+<div class="paper round">
+<p>loja-ts corrigida</p>
+<ul>
+<li>aviso-duplicado 1: nada em dobro</li>
+<li>aviso-duplicado 2: nada em dobro</li>
+<li>aviso-duplicado 3: nada em dobro</li>
+<li>e mais 27 rodadas</li>
+</ul>
+<p class="verdict">Nenhuma duplicidade em 30 rodadas de cada ataque.</p>
+</div>
+<!-- /fita:ataque-limpo -->
+  <div class="how">
+    <pre tabindex="0" aria-label="Comando do ataque"><code>node bin/paydrill.js attack \
+  --config paydrill.attack.json</code></pre>
+    <p>Na fita, a mesma loja duas vezes: primeiro com um defeito ligado, depois com ele corrigido.</p>
+    <dl>
+      <div><dt>sai com 0</dt><dd>nada em dobro</dd></div>
+      <div><dt>sai com 1</dt><dd>achou, com o pedido e a rodada</dd></div>
+      <div><dt>sai com 2</dt><dd>inconclusivo</dd></div>
+    </dl>
+    <p>Só ataca endereço do próprio computador.</p>
+  </div>
+  <figure class="bench">
+    <img src="midia/tela-ataque.png" width="1280" height="800" alt="Tela do simulador depois do ataque, com o veredito de que a loja creditou em dobro" loading="lazy">
+    <figcaption>O mesmo ataque pela tela do simulador, contra a loja com defeito</figcaption>
+  </figure>
+</section>
+
+<section class="act clock" id="relogio" aria-labelledby="relogio-title">
+  <h2 class="paper head" id="relogio-title">relógio</h2>
+  <figure class="tell">
+    <img src="midia/tela-375.png" width="375" height="812" alt="A fita do simulador num celular" loading="lazy">
+    <figcaption>A tela também cabe no celular</figcaption>
+  </figure>
+  <div class="how">
+    <p>Um Pix vence em 30 minutos e uma contestação abre em 7 dias. Avance o relógio e tudo o que vencia no caminho acontece, na ordem do horário.</p>
+    <pre tabindex="0" aria-label="Exemplo de relógio em TypeScript"><code>await control.advance('30m');
+await control.advance('7d');</code></pre>
+    <p>A mesma semente repete a sessão inteira, com os mesmos números de pedido e de aviso.</p>
+  </div>
+  <!-- fita:relogio -->
+<div class="print">
+<ol class="lines">
+<li class="entry" data-row="0">
+<div class="paper"><p class="meta"><span>emitido 1</span> <time datetime="2026-01-15T14:02:05.000Z">11:02:05</time></p>
+<p class="what"><strong>cobrança criada</strong> <span>R$ 49,90</span></p></div>
+<p class="answer">recebeu o aviso <small>status 200</small></p>
+</li>
+<li class="entry aside"><p class="paper">11:02:05 relógio foi para 15/01 11:32:05</p></li>
+<li class="entry" data-row="2">
+<div class="paper"><p class="meta"><span>emitido 2</span> <time datetime="2026-01-15T14:32:05.000Z">11:32:05</time></p>
+<p class="what"><strong>venceu</strong> <span>R$ 49,90</span></p></div>
+<p class="answer">recebeu o aviso <small>status 200</small></p>
+</li>
+<li class="entry" data-row="3">
+<div class="paper"><p class="meta"><span>emitido 3</span> <time datetime="2026-01-15T14:32:05.000Z">11:32:05</time></p>
+<p class="what"><strong>cobrança criada</strong> <span>R$ 129,00</span></p></div>
+<p class="answer">recebeu o aviso <small>status 200</small></p>
+</li>
+<li class="entry" data-row="4">
+<div class="paper"><p class="meta"><span>emitido 4</span> <time datetime="2026-01-15T14:32:05.000Z">11:32:05</time></p>
+<p class="what"><strong>pago</strong> <span>R$ 129,00</span></p></div>
+<p class="answer">recebeu o aviso <small>status 200</small></p>
+</li>
+<li class="entry aside"><p class="paper">11:32:05 relógio foi para 22/01 11:32:05</p></li>
+<li class="entry" data-row="6">
+<div class="paper"><p class="meta"><span>emitido 5</span> <time datetime="2026-01-22T14:32:05.000Z">11:32:05</time></p>
+<p class="what"><strong>contestação aberta</strong> <span>R$ 129,00</span></p></div>
+<p class="answer">recebeu o aviso <small>status 200</small></p>
+</li>
+</ol>
+</div>
+<!-- /fita:relogio -->
+</section>
+
+<section class="act" aria-label="Demonstração em vídeo">
+  <figure class="bench">
+    <video controls muted playsinline preload="none" width="1280" height="800" poster="midia/tela-fita.png" aria-label="Demonstração sem som: um Pix é pago, os avisos saem fora de ordem e o ataque encontra o crédito em dobro">
+      <source src="midia/demo.mp4" type="video/mp4">
+      <a href="midia/demo.mp4">Baixar o vídeo</a>
+    </video>
+    <figcaption>Do Pix pago ao crédito em dobro encontrado. Vídeo sem som.</figcaption>
+  </figure>
+</section>
+
+<section class="act" id="instalar" aria-labelledby="instalar-title">
+  <h2 class="paper head" id="instalar-title">instalar</h2>
+  <div class="tell">
+    <p>Precisa de Node 24. O simulador imprime o endereço e as chaves de teste na primeira linha, e a tela abre no mesmo endereço.</p>
+    <p>Há biblioteca para TypeScript e para PHP 8.4 com Laravel 13.</p>
+    <ul>
+      <li><a href="https://github.com/edsuuu/paydrill#readme">Primeiro aviso em cinco minutos</a></li>
+      <li><a href="https://github.com/edsuuu/paydrill/blob/main/docs/integracao.md">Ligar ao seu projeto</a></li>
+      <li><a href="https://github.com/edsuuu/paydrill#limites-conhecidos">Limites conhecidos</a></li>
+    </ul>
+  </div>
+  <div class="how">
+    <pre tabindex="0" aria-label="Comandos para instalar"><code>git clone https://github.com/edsuuu/paydrill
+cd paydrill
+npm ci
+node bin/paydrill.js \
+  --webhook http://127.0.0.1:3000/webhooks/paydrill</code></pre>
+  </div>
+  <div class="paper last">
+    <p>pedido-1</p>
+    <p class="verdict">cobrou uma vez</p>
+  </div>
+  <div class="tear" aria-hidden="true"></div>
+</section>
+
+</main>
+
+<footer>
+  <p>Nenhum dinheiro de verdade passa por aqui.</p>
+  <p><a href="https://github.com/edsuuu/paydrill">Código no GitHub</a>, licença Apache-2.0. <a href="midia/fita.json">Sessão gravada desta página</a></p>
+</footer>
+</body>
+</html>
