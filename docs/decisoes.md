@@ -120,3 +120,32 @@ Não testado neste planejamento: se o Actions está ligado no repositório remot
 | Perfil é `{duplicate, duplicate_chance, gap_ms, delay_ms, delay_chance, reorder_window_ms, drop}`, com `duplicate: 1` no `ordenado` | O objeto sem as chances | O `caos` duplica e atrasa em 25% dos casos, o que o objeto sem chance não dizia |
 | `Simulator.reset()` já existe; a rota `/_sim/reset` responde 501 até a T3 | Deixar tudo para a T3 | A T3 não edita `simulator.ts` |
 | Opção inválida no CLI sai com 64; porta ocupada, com 1 | Tudo com 1 | É o código que o ataque já usa para configuração inválida |
+
+## 25/12/2026, T2 e T3 (domínio completo, entrega por escolha e controle)
+
+| Decisão | Alternativa | Motivo |
+|---|---|---|
+| `charge.created` de cartão já traz o resultado, com a mesma `version` 1 de `charge.paid` | Nascer `pending` e transitar | A tabela de estados diz que cartão nasce `paid`, `declined` ou `in_review`. Custa que o app só pode descartar versão menor, não igual; está escrito na arquitetura |
+| Novas tentativas da assinatura 1, 3 e 5 dias depois da renovação recusada | Intervalos somados (dias 1, 4 e 9) | É a leitura direta de "+1, +3 e +5 dias". As entregas continuam contando de cada falha, como a T1 fez, porque ali a hora da falha depende do app |
+| Primeira cobrança recusada: a assinatura existe, fica `past_due` e tenta de novo | Recusar a criação | Um caminho só para toda recusa, e o app vê o mesmo evento |
+| `active` para `active` e `past_due` para `past_due` entraram na tabela da assinatura | Renovar sem subir a `version` | Três renovações com a mesma versão, chegando fora de ordem, não dariam ao app como descartar a velha |
+| Recusa de `tok_renovacao_recusada` usa `insufficient_funds` | Motivo novo | Nenhum critério pede outro motivo |
+| Contestação aberta à mão não abre de novo pelos 7 dias | Abrir as duas | `tok_contestacao` promete uma contestação |
+| Pix contestado dá `400 invalid_request` | `409` | O problema é o meio de pagamento, não o estado; não há transição que resolva |
+| Token desconhecido em `card_token` dá `422 not_a_test_card` antes de o comando existir | Conferir só no núcleo | O núcleo grava o comando antes de executar. Quem mandasse o número no lugar do token o deixaria no diário |
+| `review` e `resolve` recebem `outcome` | `approve: true` | Mesma palavra nas duas rotas e mesmo vocabulário do `status` |
+| Em `duplicado`, só a cópia a mais leva a marca `duplicate` | Marcar as duas | A primeira é a entrega certa |
+| No `caos`, o atraso é sorteado por cópia | Por evento | A ordem do perfil é duplicar e depois atrasar; cópia que chega um minuto depois é o caso real |
+| Nova tentativa não entra na janela do `fora-de-ordem` | Entrar | O horário dela já é o de +1, +5 ou +30 minutos |
+| Reenviar o que ainda vai sair é recusado com `409` | Antecipar | Antecipar deixaria um horário marcado para trás; avançar o relógio faz a mesma coisa |
+| Reenvio e soltura do ataque saem mesmo com o relógio `manual` parado | Esperar o avanço | São pedidos de alguém, não coisa que vence. O critério 16 fala do que vence |
+| `GET /_sim/journal` só existe com `--journal` | Guardar o diário na memória sempre | O diário cresce sem limite; quem quer baixar liga a opção |
+| O id do SSE leva a identidade da fita | Só o número da linha | Depois de um reset, o número guardado pelo navegador esconderia o começo da fita nova |
+| Leitor de SSE com 64 MB parados na fila é desligado | Fila sem teto | Uma aba travada encheria a memória; ao voltar, ela retoma do último id |
+
+### Mudanças fora da lista de arquivos das tarefas
+
+- `src/http/Server.ts`: `Access-Control-Allow-Origin` em toda resposta de `/v1/tokens`, inclusive na recusa. Sem ela a página do app não consegue ler o erro. A guarda não mudou. Teste: `browser_page_can_create_token_and_read_the_refusal`.
+- `src/contract.ts`: o timer `delivery.due` leva a lista de entregas do lote (`delivery_ids`), para as cópias saírem juntas. Timer não vai para o diário.
+- `src/http/Input.ts` e `src/http/PublicJson.ts`: leitura de número da query, de chance e de faixa; formato de lista.
+- `test/support/`: `Scene` saiu de `test/fio.test.ts` para ser usada por todas as suítes; `Stream` lê o SSE.

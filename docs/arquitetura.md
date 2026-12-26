@@ -158,7 +158,18 @@ Centavos inteiros em `amount`, de 1 a 99 999 999 99, moeda fixa `BRL`. Nenhuma c
 
 Finais: `declined`, `expired`, `canceled`, `refunded`, `charged_back`. `StateTable` é a única fonte: módulo nenhum muda `status` sem passar por ela. Cada recurso tem `version`, que sobe 1 a cada transição, para o app descartar aviso velho.
 
-Estorno: `succeeded` na hora. Contestação: `open`, `won`, `lost`. Assinatura: `active`, `past_due`, `canceled`.
+Cobrança de cartão nasce já com o resultado: `charge.created` e `charge.paid` (ou `charge.declined`, `charge.in_review`) saem com `version` 1. O app separa os dois pelo tipo e pelo `id` do evento, e descarta só versão **menor** que a que já tem.
+
+Estorno: `succeeded` na hora. Contestação: `open`, `won`, `lost`; o valor é o saldo da cobrança quando ela abre. Só cartão pode ser contestado.
+
+| Assinatura, de | Para | Quando |
+|---|---|---|
+| (criação) | `active` | sempre; a primeira cobrança sai na hora |
+| `active`, `past_due` | `active` | cobrança paga: renovação ou recuperação (`subscription.renewed`; a primeira cobrança não emite) |
+| `active`, `past_due` | `past_due` | cobrança recusada; `subscription.past_due` sai só na primeira falha |
+| `active`, `past_due` | `canceled` | cancelada à mão, ou recusada pela terceira vez depois da falha inicial |
+
+As novas tentativas saem 1, 3 e 5 dias depois da renovação recusada. O ciclo conta sempre do dia em que a assinatura nasceu: dia 31 vira 28 em fevereiro e volta a 31 em março. Uma cobrança em análise só decide a assinatura quando a análise fecha.
 
 ### Cartões de teste
 
@@ -195,12 +206,12 @@ Própria, sem imitar provedor. JSON, `Authorization: Bearer sk_sim_...`.
 | `GET /v1/charges/:id`, `GET /v1/charges?reference=` | consulta |
 | `POST /v1/charges/:id/cancel` | cancela Pix pendente |
 | `GET /v1/charges/:id/qr.svg` | QR (sem chave, para uso em `<img>`) |
-| `POST /v1/tokens` | número de teste → token. Usa `pk_sim_...` e é a única rota com CORS |
+| `POST /v1/tokens` | `{number}`, número de teste → token. Usa `pk_sim_...` e é a única rota com CORS |
 | `POST /v1/refunds`, `GET /v1/refunds/:id`, `GET /v1/refunds?charge_id=` | `{charge_id, amount?}`; sem `amount` estorna o saldo |
 | `POST /v1/subscriptions`, `GET /v1/subscriptions/:id`, `POST /v1/subscriptions/:id/cancel` | `{card_token, amount, interval: "day"\|"week"\|"month", reference}` |
 | `GET /v1/disputes/:id`, `GET /v1/disputes?charge_id=` | consulta |
 | `POST /v1/webhook_endpoints`, `GET`, `DELETE /v1/webhook_endpoints/:id` | `{url, events?}` → `{id, secret}` |
-| `GET /v1/events?after=&limit=`, `GET /v1/events/:id` | para o app se reconciliar quando o aviso nunca chega |
+| `GET /v1/events?after=&limit=`, `GET /v1/events/:id` | para o app se reconciliar quando o aviso nunca chega; `after` é a `sequence` do último evento visto, `limit` vai até 1 000 (padrão 100) |
 
 Cobrança:
 
@@ -219,11 +230,11 @@ Controle, em `/_sim`, sem chave quando o servidor está em loopback. A guarda do
 |---|---|
 | `GET /_sim/state` | semente, relógio, perfil, chaves, endpoints, hash, contagens |
 | `POST /_sim/clock` | `{advance: "30s"\|"10m"\|"1d"\|"1mo"}`, `{set: iso}` ou `{mode}` |
-| `PUT /_sim/profile` | `{name}` ou o objeto do perfil |
-| `POST /_sim/charges/:id/pay`, `/review`, `/dispute`; `POST /_sim/disputes/:id/resolve` | o lado do pagador, do banco e do provedor |
-| `GET /_sim/tape?after=&limit=`, `GET /_sim/stream` | fita; o SSE aceita `Last-Event-ID` |
-| `POST /_sim/deliveries/:id/resend` | reenvia |
-| `GET /_sim/journal`, `POST /_sim/reset` | baixa o diário; zera com semente nova ou a mesma |
+| `PUT /_sim/profile` | `{name}` ou o objeto do perfil; campo que falta vale o do `ordenado`, campo desconhecido é recusado |
+| `POST /_sim/charges/:id/pay`, `/review`, `/dispute`; `POST /_sim/disputes/:id/resolve` | o lado do pagador, do banco e do provedor. `review` leva `{outcome: "paid"\|"declined"}`; `resolve`, `{outcome: "won"\|"lost"}` |
+| `GET /_sim/tape?after=&limit=`, `GET /_sim/stream?after=` | fita (até 5 000 linhas por vez, padrão 500). O SSE manda só linha nova, ou desde `after`; com `Last-Event-ID`, retoma dali. O id é `<fita>-<seq>`: depois de um reset ou de o simulador subir de novo, quem estava ouvindo recebe o evento `reset` e a fita inteira |
+| `POST /_sim/deliveries/:id/resend` | reenvia na hora, mesmo com o relógio parado, o que está `ok`, `failed` ou `dropped`; o que ainda vai sair dá `409` |
+| `GET /_sim/journal`, `POST /_sim/reset` | baixa o diário (`404` se a sessão não usa `--journal`); zera com a mesma semente (`{}`), com outra (`{seed: 7}`) ou com uma sorteada (`{seed: "new"}`) |
 | `GET /_sim/cards` | tabela de cartões de teste |
 | `POST /_sim/attack`, `GET /_sim/attack/:id` | começa (`{config, env?}`) e acompanha um ataque |
 
@@ -248,7 +259,7 @@ O horário do cabeçalho é o da parede e o `created_at` do corpo é o do relóg
 
 ### Perfil de entrega
 
-Um objeto só: `{duplicate, gap_ms, delay_ms: [mín, máx], reorder_window_ms, drop}`. Os nomes são dados prontos.
+Um objeto só: `{duplicate, duplicate_chance, gap_ms, delay_ms: [mín, máx], delay_chance, reorder_window_ms, drop}`. Os nomes são dados prontos.
 
 | Nome | Objeto | Efeito |
 |---|---|---|
@@ -262,6 +273,10 @@ Um objeto só: `{duplicate, gap_ms, delay_ms: [mín, máx], reorder_window_ms, d
 Ordem de aplicação: descarta, duplica, atrasa, reordena. Tentativas: resposta fora de 2xx, conexão recusada ou 5 s sem resposta → +1 min, +5 min, +30 min do relógio virtual; 4 no total; depois `failed`. Da resposta do app ficam o status e os primeiros 500 bytes do corpo, como texto.
 
 **Envio em série por endpoint.** O `DeliverySender` tem uma fila por endpoint e só manda a próxima entrega depois da resposta da anterior (ou dos 5 s de limite). Vale para todos os perfis. Saem juntas, em paralelo, só as cópias do mesmo evento com o mesmo horário (`duplicado`, `caos`) e o que o ataque solta com mais de uma cópia. Sem isso, `refund.succeeded` e `charge.refunded`, emitidos no mesmo instante, poderiam chegar trocados no `ordenado`, e a janela do `fora-de-ordem` poderia chegar em ordem. Custo aceito: um app lento atrasa as entregas seguintes do mesmo endpoint.
+
+**Retenção para o ataque.** Com `delivery.hold` ligado, toda entrega fica `held`: as novas (sem o perfil), as que já estavam planejadas ou na fila e as novas tentativas. `delivery.release` solta as entregas retidas de um evento: a primeira com quantas cópias se pedir, de uma vez, e as que tinham falhado em série. Ao desligar, o que ficou retido sai em série, na ordem em que foi planejado.
+
+**Endpoint apagado.** O que ainda não tinha saído vira `dropped`.
 
 **Ordem de entrega (`delivery_order`).** Contador por endpoint que sobe quando o simulador começa a enviar uma entrega. O simulador não vê a hora em que o app recebeu, só o envio e a resposta; com o envio em série, a ordem de envio é a de chegada. Cópias paralelas recebem números seguidos, na ordem em que saíram. É decidida pelo simulador, então entra no hash. Entrega `dropped` ou ainda não enviada não tem `delivery_order`. A tela usa o mesmo termo: "entregue".
 
