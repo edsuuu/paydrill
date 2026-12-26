@@ -348,6 +348,10 @@
   overflow-wrap: anywhere;
 }
 
+.receipt h2 span {
+  font-family: var(--font-print);
+}
+
 .receipt dl {
   display: grid;
   grid-template-columns: auto 1fr;

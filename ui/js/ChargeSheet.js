@@ -43,7 +43,7 @@ export class ChargeSheet {
   }
 
   sheet(charge, dispute) {
-    this.title = Dom.make('h2', { id: 'receipt-title', tabindex: '-1', text: `Segunda via de ${charge.reference}` });
+    this.title = Dom.make('h2', { id: 'receipt-title', tabindex: '-1' }, 'Segunda via de ', Dom.make('span', { text: charge.reference }));
     this.said = Dom.make('p', { class: 'said', role: 'status' });
     return Dom.make(
       'div',
