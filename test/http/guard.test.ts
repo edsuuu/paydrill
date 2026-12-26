@@ -46,6 +46,20 @@ test('every_sim_write_refuses_foreign_origin_and_non_json', async () => {
   assert.deepEqual(reached, []);
 });
 
+test('no_route_answers_501_except_attack', async (context) => {
+  const own = await Ports.open((port) => Simulator.start({ port }));
+  context.after(() => own.close());
+  const api = new Api(own);
+  const unfinished: string[] = [];
+  for (const { method, path } of own.server.routes().filter((route) => route.path !== '/_sim/stream')) {
+    const { status } = await api.call(method, path.replace(':id', 'ch_1'), method === 'GET' ? undefined : {});
+    if (status >= 500) {
+      unfinished.push(`${method} ${path} ${status}`);
+    }
+  }
+  assert.deepEqual(unfinished, ['POST /_sim/attack 501', 'GET /_sim/attack/:id 501']);
+});
+
 test('same_origin_json_passes', async () => {
   const api = new Api(simulator);
   const { body: charge } = await api.createPix('mesma origem');

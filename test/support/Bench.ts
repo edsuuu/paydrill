@@ -1,6 +1,8 @@
-import type { Charge, ClockMode, OutgoingDelivery } from '../../src/contract.ts';
+import assert from 'node:assert/strict';
+import type { Charge, ClockMode, ErrorCode, OutgoingDelivery } from '../../src/contract.ts';
 import { Journal } from '../../src/core/Journal.ts';
 import type { Kernel } from '../../src/core/Kernel.ts';
+import { Refusal } from '../../src/core/Refusal.ts';
 import type { DeliveryPlanner } from '../../src/delivery/DeliveryPlanner.ts';
 import { Session } from '../../src/Session.ts';
 
@@ -18,6 +20,7 @@ export class Bench {
   readonly outbox: OutgoingDelivery[] = [];
   readonly kernel: Kernel;
   readonly deliveries: DeliveryPlanner;
+  private answered = 0;
 
   constructor({ seed = 42, mode = 'auto' }: BenchOptions = {}) {
     const header = Journal.headerFor(seed, START, mode);
@@ -38,8 +41,50 @@ export class Bench {
     return this.kernel.apply('charge.create', body).result;
   }
 
+  card(token: string, amount = 1990): Charge {
+    return this.kernel.apply('charge.create', { method: 'card', amount, reference: 'pedido', card_token: token }).result;
+  }
+
+  advance(time: string): void {
+    this.kernel.apply('clock.advance', { advance: time });
+  }
+
+  endpoint(): void {
+    this.kernel.apply('endpoint.create', { url: 'http://127.0.0.1:4499/', events: null });
+  }
+
+  /** Responde ao aviso mais antigo que saiu e ainda não teve resposta. */
+  answer(status: number): OutgoingDelivery {
+    const delivery = this.outbox[this.answered];
+    if (!delivery) {
+      throw new Error('Nenhum aviso esperando resposta.');
+    }
+    this.answered += 1;
+    this.kernel.apply('delivery.result', {
+      delivery_id: delivery.delivery_id,
+      status,
+      response_body: '',
+      error: null,
+      duration_ms: 1,
+    });
+    return delivery;
+  }
+
+  waitingAnswer(): number {
+    return this.outbox.length - this.answered;
+  }
+
   eventTypes(): string[] {
     return this.kernel.allEvents().map((event) => event.type);
+  }
+
+  /** @throws {assert.AssertionError} quando o pedido é aceito ou recusado por outro motivo. */
+  static refuses(action: () => unknown, status: number, code: ErrorCode, currentStatus?: string): void {
+    assert.throws(action, (error) => {
+      assert.ok(error instanceof Refusal, String(error));
+      assert.deepEqual([error.status, error.code, error.details.current_status], [status, code, currentStatus]);
+      return true;
+    });
   }
 
   static reopen(raw: string): { session: Session; journal: Journal; report: ReturnType<Kernel['restore']> } {

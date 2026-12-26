@@ -1,0 +1,17 @@
+[
+  {
+    "amount": 1,
+    "charge_id": "ch_1abcdefghij",
+    "copy_paste": "00020126480014br.gov.bcb.pix0126simulacao@paydrill.invalid52040000530398654040.015802BR5919SIMULACAO SEM VALOR6009SIMULACAO62170513ch1abcdefghij6304583A"
+  },
+  {
+    "amount": 1990,
+    "charge_id": "ch_2k0123456789",
+    "copy_paste": "00020126480014br.gov.bcb.pix0126simulacao@paydrill.invalid520400005303986540519.905802BR5919SIMULACAO SEM VALOR6009SIMULACAO62180514ch2k0123456789630487EE"
+  },
+  {
+    "amount": 9999999999,
+    "charge_id": "ch_zzzzzzzzzzzzzz",
+    "copy_paste": "00020126480014br.gov.bcb.pix0126simulacao@paydrill.invalid520400005303986541199999999.995802BR5919SIMULACAO SEM VALOR6009SIMULACAO62200516chzzzzzzzzzzzzzz63044A1A"
+  }
+]

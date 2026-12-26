@@ -12,7 +12,15 @@ export interface ReceivedWebhook {
   answeredAt: number | null;
 }
 
-export type Answer = (webhook: ReceivedWebhook, index: number) => Promise<number> | number;
+export interface FullAnswer {
+  status: number;
+  body?: string;
+  headers?: Record<string, string>;
+}
+
+type Reply = number | FullAnswer;
+
+export type Answer = (webhook: ReceivedWebhook, index: number) => Promise<Reply> | Reply;
 
 export class Receiver {
   readonly received: ReceivedWebhook[] = [];
@@ -42,6 +50,9 @@ export class Receiver {
   }
 
   async close(): Promise<void> {
+    if (!this.server.listening) {
+      return;
+    }
     const closed = new Promise((resolve) => this.server.close(resolve));
     this.server.closeAllConnections();
     await closed;
@@ -61,8 +72,9 @@ export class Receiver {
       answeredAt: null,
     };
     const index = this.received.push(webhook) - 1;
-    const status = await this.answer(webhook, index);
+    const reply = await this.answer(webhook, index);
+    const { status, body = 'recebido', headers = {} } = typeof reply === 'number' ? { status: reply } : reply;
     webhook.answeredAt = performance.now();
-    response.writeHead(status).end('recebido');
+    response.writeHead(status, headers).end(body);
   }
 }

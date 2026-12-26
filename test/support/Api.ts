@@ -46,6 +46,10 @@ export class Api {
     return this.call('POST', '/v1/charges', { method: 'pix', amount: 1990, reference }, headers);
   }
 
+  createCard(token: string, headers: Record<string, string> = {}): Promise<ApiReply> {
+    return this.call('POST', '/v1/charges', { method: 'card', amount: 1990, reference: 'cartão', card_token: token }, headers);
+  }
+
   pay(chargeId: string): Promise<ApiReply> {
     return this.call('POST', `/_sim/charges/${chargeId}/pay`, {});
   }
