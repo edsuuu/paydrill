@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { DELIVERY_PROFILES } from '../../src/contract.ts';
+import { Scene } from '../support/Scene.ts';
 
 type Tokens = Record<string, string>;
 
@@ -86,4 +87,11 @@ test('refunded_charge_shows_what_was_given_back', async () => {
   assert.equal(Words.amount('charge.refunded', charge), 2_900);
   assert.equal(Words.amount('charge.paid', charge), 12_900);
   assert.equal(Words.amount('refund.succeeded', { amount: 1_500 }), 1_500);
+});
+
+test('first_call_to_the_api_already_carries_the_key', async (context) => {
+  const { SimApi } = await import(new URL('../../ui/js/SimApi.js', import.meta.url).href);
+  const simulator = await new Scene(context).simulator();
+  const charge = simulator.kernel.apply('charge.create', { method: 'pix', amount: 4990, reference: 'pedido-1' }).result;
+  assert.equal((await new SimApi(simulator.url).get(`/v1/charges/${charge.id}`)).reference, 'pedido-1');
 });

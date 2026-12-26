@@ -79,7 +79,7 @@ export class ChargeSheet {
       ['Estado', Words.status(charge.status)],
       charge.decline_reason && ['Motivo', Words.decline(charge.decline_reason)],
       charge.amount_refunded > 0 && ['Estornado', Words.money(charge.amount_refunded)],
-      ['Pago com', charge.method === 'pix' ? 'Pix' : 'Cartão de teste'],
+      ['Forma de pagamento', charge.method === 'pix' ? 'Pix' : 'Cartão de teste'],
       ['Cobrança', charge.id],
     ];
     return Dom.make('dl', {}, ...facts.filter(Boolean).flatMap(([name, value]) => [Dom.make('dt', { text: name }), Dom.make('dd', { text: value })]));

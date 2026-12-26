@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { BrowserContext, Page } from '@playwright/test';
 
@@ -9,7 +10,8 @@ export class SitePage {
   static async open(context: BrowserContext): Promise<Page> {
     await context.route(`${ORIGIN}/**`, (route) => {
       const { pathname } = new URL(route.request().url());
-      return route.fulfill({ path: `${FOLDER}${pathname === '/' ? 'index.html' : pathname.slice(1)}` });
+      const path = `${FOLDER}${pathname === '/' ? 'index.html' : pathname.slice(1)}`;
+      return route.fulfill(existsSync(path) ? { path } : { status: 404 });
     });
     const page = await context.newPage();
     await page.goto(`${ORIGIN}/`);

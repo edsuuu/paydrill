@@ -45,15 +45,19 @@ export class SimApi {
   }
 
   follow({ onLine, onReset, onOpen, onLost }) {
+    const renew = () => {
+      this.apiKey = '';
+      onReset();
+    };
     const source = new EventSource(`${this.base}/_sim/stream?after=0`);
     source.addEventListener('open', onOpen);
     source.addEventListener('message', ({ data }) => onLine(JSON.parse(data)));
-    source.addEventListener('reset', onReset);
+    source.addEventListener('reset', renew);
     source.addEventListener('error', () => {
       onLost();
       if (source.readyState === EventSource.CLOSED) {
         setTimeout(() => {
-          onReset();
+          renew();
           this.follow({ onLine, onReset, onOpen, onLost });
         }, 1_000);
       }
@@ -64,7 +68,11 @@ export class SimApi {
     return (await this.send(method, path, body, headers)).json();
   }
 
+  /** A linha da fita pode chegar antes da chave: quem abre a primeira busca a chave antes. */
   async send(method, path, body, headers = {}) {
+    if (!this.apiKey && path.startsWith('/v1/')) {
+      await this.state();
+    }
     const response = await fetch(this.base + path, {
       method,
       headers: {
