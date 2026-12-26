@@ -294,8 +294,9 @@
 </div>
 <!-- /fita:ataque-limpo -->
   <div class="how">
-    <pre tabindex="0" role="group" aria-label="Comando do ataque"><code>node bin/paydrill.js attack \
-  --config paydrill.attack.json</code></pre>
+    <pre tabindex="0" role="group" aria-label="Comando do ataque"><code>node bin/paydrill.js \
+  attack --config \
+  paydrill.attack.json</code></pre>
     <p>Na fita, a mesma loja duas vezes: primeiro com um defeito ligado, depois com ele corrigido.</p>
     <dl>
       <div><dt>sai com 0</dt><dd>nada em dobro</dd></div>
@@ -382,8 +383,9 @@ await control.advance('7d');</code></pre>
     <pre tabindex="0" role="group" aria-label="Comandos para instalar"><code>git clone https://github.com/edsuuu/paydrill
 cd paydrill
 npm ci
-node bin/paydrill.js --webhook \
-  http://127.0.0.1:3000/webhooks/paydrill</code></pre>
+node bin/paydrill.js \
+  --webhook \
+http://127.0.0.1:3000/webhooks/paydrill</code></pre>
   </div>
   <div class="paper last">
     <p>pedido-1</p>
