@@ -1,9 +1,6 @@
 name: telas
 
 on:
-  push:
-    branches: [work/build]
-    paths-ignore: ['docs/**', '*.md']
   workflow_call:
 
 permissions:
@@ -30,7 +27,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npx playwright test
       - name: prints e vídeo da página
-        if: ${{ !cancelled() && github.ref == 'refs/heads/work/build' }}
+        if: ${{ !cancelled() }}
         run: |
           command -v ffmpeg || { sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg; }
           node scripts/gravar-midia.mjs
@@ -44,7 +41,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && github.ref == 'refs/heads/work/build' }}
+        if: ${{ !cancelled() }}
         with:
           name: midia
           path: |

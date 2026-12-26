@@ -51,7 +51,5 @@ jobs:
       - run: composer install --no-interaction --no-progress
       - run: composer test
 
-  # Em work/build o telas.yml já roda sozinho.
   tela:
-    if: github.ref != 'refs/heads/work/build'
     uses: ./.github/workflows/telas.yml

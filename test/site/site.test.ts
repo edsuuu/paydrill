@@ -46,8 +46,7 @@ test('page_links_only_to_files_and_sections_that_exist', () => {
   assert.ok(readdirSync(new URL('fonts/', SITE)).includes('LICENSE-DepartureMono.txt'));
 });
 
-// ponytail: "todo" mostra a falta sem derrubar a CI; tire quando prints e vídeo gravados entrarem em site/midia/.
-test('page_has_recorded_pictures_and_video', { todo: 'gravar no GitHub Actions com scripts/gravar-midia.mjs' }, () => {
+test('page_has_recorded_pictures_and_video', () => {
   const recorded = [...page.matchAll(/(?:src|poster)="([^"]+)"/g)].map(([, link = '']) => link).filter((link) => RECORDED.test(link));
   assert.deepEqual(recorded.filter((link) => !existsSync(new URL(link, SITE))), []);
 });

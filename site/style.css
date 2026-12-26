@@ -446,13 +446,13 @@ footer a {
 
 @media (max-width: 61.99rem) {
   main {
-    max-width: 38rem;
+    max-width: 44rem;
     margin: 0 auto;
     padding-inline: 0.75rem;
   }
 
   .machine {
-    max-width: 38rem;
+    max-width: 44rem;
     margin: 0 auto;
   }
 
@@ -527,11 +527,25 @@ footer a {
     max-width: 16rem;
     margin: 0 auto;
   }
+
+  #cobranca > figure img {
+    max-width: min(24rem, 100%);
+    margin: 0 auto;
+  }
+
+  :is(.clock, #cobranca) figcaption {
+    text-align: center;
+  }
 }
 
 @media (max-width: 22rem) {
   h1 {
     font-size: 1.5rem;
+  }
+
+  .machine {
+    gap: 0.5rem;
+    padding-block: 0.25rem 0.5rem;
   }
 }
 
