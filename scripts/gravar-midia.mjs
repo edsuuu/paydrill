@@ -30,7 +30,7 @@ class MediaRecorder {
       await this.receipt(browser);
       const context = await browser.newContext({ ...LOOK, viewport: SIZE, recordVideo: { dir: this.sandbox.directory, size: SIZE } });
       this.page = await context.newPage();
-      await this.page.goto(this.simulator.url);
+      await this.visit(this.page);
       await this.buyAndPay();
       await this.shuffle();
       await this.phone(browser);
@@ -60,6 +60,12 @@ class MediaRecorder {
     return response.json();
   }
 
+  /** As teclas ligam quando o estado chega; antes disso o endereço do aviso ainda empurra a fita. */
+  async visit(page) {
+    await page.goto(this.simulator.url);
+    await expect(page.locator('#keys .key').first()).toBeEnabled();
+  }
+
   key(name) {
     return this.page.locator('#keys .key', { hasText: name });
   }
@@ -71,7 +77,6 @@ class MediaRecorder {
   /** Um Pix pago pela segunda via, com os avisos em ordem. */
   async buyAndPay() {
     const { page } = this;
-    await expect(this.key('cobrar')).toBeEnabled();
     await sleep(2 * LOOK_MS);
     await page.locator('#lines .what').first().click();
     const sheet = page.getByRole('dialog');
@@ -112,7 +117,8 @@ class MediaRecorder {
   async receipt(browser) {
     const context = await browser.newContext({ ...LOOK, viewport: { width: 480, height: 1_600 } });
     const page = await context.newPage();
-    await page.goto(this.simulator.url);
+    await this.visit(page);
+    await expect(page.locator('#lines .answer q')).toBeVisible();
     await page.locator('#lines .what').first().click();
     const sheet = page.locator('.receipt .sheet');
     await expect.poll(() => sheet.locator('.qr').evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
@@ -124,7 +130,7 @@ class MediaRecorder {
   async phone(browser) {
     const context = await browser.newContext({ ...LOOK, viewport: { width: 375, height: 812 } });
     const page = await context.newPage();
-    await page.goto(this.simulator.url);
+    await this.visit(page);
     await expect(page.locator('#lines > li[data-event]').first()).toBeVisible();
     await page.locator('.slot').evaluate((slot) => scrollTo(0, slot.getBoundingClientRect().top + scrollY - document.querySelector('.strip').offsetHeight - 12));
     await sleep(300);
@@ -132,6 +138,7 @@ class MediaRecorder {
     await context.close();
   }
 
+  /** A tela refaz o veredito e as linhas da fita durante o ataque: a rolagem parte do que ela não troca, `.report` e `#lines`. */
   async attack() {
     const { page } = this;
     await this.key('atacar').click();
@@ -139,14 +146,17 @@ class MediaRecorder {
     await page.getByLabel('Rodadas de cada ataque').fill('5');
     await sleep(LOOK_MS);
     await page.getByRole('button', { name: 'Atacar', exact: true }).click();
-    const verdict = page.locator('.report .verdict');
-    await verdict.scrollIntoViewIfNeeded();
+    const report = page.locator('.report');
+    const verdict = report.locator('.verdict');
+    await expect(verdict).toBeVisible();
+    await report.scrollIntoViewIfNeeded();
     await expect(verdict).toContainText(/creditou \d vezes/, { timeout: 60_000 });
-    await verdict.evaluate((element) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - document.querySelector('.strip').offsetHeight - 16, behavior: 'smooth' }));
+    await report.evaluate((element) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - document.querySelector('.strip').offsetHeight - 16, behavior: 'smooth' }));
     await sleep(LOOK_MS);
     await this.photo('tela-ataque');
     await sleep(LOOK_MS);
-    await page.locator('.culprit').first().evaluate((line) => line.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    await expect(page.locator('#lines .culprit').first()).toBeVisible();
+    await page.locator('#lines').evaluate((lines) => lines.querySelector('.culprit').scrollIntoView({ block: 'center', behavior: 'smooth' }));
     await sleep(2 * LOOK_MS);
   }
 
