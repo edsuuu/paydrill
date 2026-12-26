@@ -149,3 +149,34 @@ Não testado neste planejamento: se o Actions está ligado no repositório remot
 - `src/contract.ts`: o timer `delivery.due` leva a lista de entregas do lote (`delivery_ids`), para as cópias saírem juntas. Timer não vai para o diário.
 - `src/http/Input.ts` e `src/http/PublicJson.ts`: leitura de número da query, de chance e de faixa; formato de lista.
 - `test/support/`: `Scene` saiu de `test/fio.test.ts` para ser usada por todas as suítes; `Stream` lê o SSE.
+
+## 25/12/2026, T4 e T5 (bibliotecas e lojas de exemplo)
+
+| Decisão | Alternativa | Motivo |
+|---|---|---|
+| Namespace PHP `Paydrill\`, facade `Paydrill` em `Laravel/Facades/Paydrill.php` | `paydrill\`, como ficou no plano com a troca de nome | O padrão de nomes do PHP. O arquivo com minúscula não seria achado pelo carregador em disco que diferencia maiúscula |
+| No PHP os grupos são métodos (`$client->charges()->create()`) | Propriedades, como no TypeScript | A facade só repassa método: com propriedade, `Paydrill::charges` não existiria |
+| `ApiException::$errorCode`, com o status em `getCode()` | `$code`, como no TypeScript | `code` já é da `Exception` do PHP e não pode mudar de tipo |
+| O simulador fora do ar vira `ApiError`/`ApiException` com `status` 0 e `connection_failed`; resposta que não é do paydrill, `unexpected_response` | Deixar vazar o erro do `fetch` e do curl | Quem usa trata um tipo de erro só, com a dica do que conferir |
+| O cliente TypeScript manda `Connection: close` | Reaproveitar conexão | Quem testa sobe e derruba simuladores na mesma porta; a conexão guardada para o anterior dava `ECONNRESET` (visto na T1). Custa abrir uma conexão local por pedido |
+| `Webhook` e `Probe` usam a mesma `SignedRequest` | Duas conferências | Segredo vazio, horário e tempo constante ficam certos num lugar só |
+| Sonda sem `reference` nem `hold` responde `400`; `lookup` que falha responde `500` sem o texto do erro | Zeros | Zero diria ao ataque que o app não creditou, quando na verdade ele quebrou |
+| `SimControl` aceita a chave como segundo argumento, opcional | Só o endereço | Com `--host` fora de loopback a guarda de `/_sim` exige a chave |
+| Nas lojas, a referência sai do carrinho (`pedido-<cart>`) | Sorteada | O mesmo carrinho é o mesmo pedido, inclusive depois de reiniciar; é o que faz a `loja-php` com banco velho aparecer na conferência do ataque |
+| Nas lojas, o valor creditado vem de uma consulta ao provedor | Do corpo do aviso | É o intervalo real entre conferir e gravar que abre a corrida. Com ele, `BUG=credito` apareceu em 10 de 10 rodadas na `loja-php` |
+| Os blocos de código de `docs/integracao/laravel.md` são lidos e executados pelos testes | Copiar o trecho para o teste | Cópia envelhece. Na primeira execução o teste achou um erro do documento: faltava `SubstituteBindings` na rota de estorno |
+| O comando de vários processos é `PHP_CLI_SERVER_WORKERS=8 php artisan serve --no-reload` | Procurar outro | Funcionou de primeira: 226 ms contra 962 ms sem a variável |
+| `.gitattributes` tira da instalação do Composer só o que não é código | Tirar também `src/` e `package.json` | O npm instala do GitHub pelo mesmo arquivo compactado: sem `src/` o `prepare` não teria o que compilar |
+
+### Arquivos além da lista das tarefas
+
+- `src/client/{Transport,SignedRequest}.ts` e `src/client/resources/`; `php/src/{Transport,SignedRequest}.php` e `php/src/Resources/`: uma classe por arquivo.
+- `scripts/Sandbox.mjs`: pasta temporária, processos e porta livre para as provas, com a limpeza num lugar só. A T6 pode usar.
+- `testbench.yaml`: o app que `scripts/prova-serve-laravel.sh` sobe.
+- `examples/loja-php/.gitignore`: o banco da loja.
+
+### Não testado
+
+- `Probe.handler` dentro do Express de verdade. O teste imita o `originalUrl` que o Router do Express preenche; instalar o Express só para isso seria uma dependência a mais.
+- Instalação pelo GitHub com arquivo compactado (`npm install github:...`), que só dá para provar com o repositório publicado. A de `git+file://` passou.
+- Windows.

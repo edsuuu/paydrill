@@ -206,7 +206,7 @@ Carregue o arquivo em `bootstrap/app.php`, sem grupo de middleware:
 
 (com `use Illuminate\Support\Facades\Route;` no topo do arquivo).
 
-A essa altura o app já recebe aviso. Crie um pedido, pague pelo simulador e veja o crédito:
+A essa altura o app já recebe aviso. Crie o middleware `EnsureAttackToken` e o `RefundController` da próxima seção, que este arquivo usa, e suba o app com `php artisan migrate` e `php artisan serve`. Depois crie um pedido, pague pelo simulador e veja o crédito:
 
 ```sh
 curl -X POST http://127.0.0.1:8000/ataque/checkout \
@@ -323,7 +323,7 @@ A configuração do ataque, em `paydrill.attack.json`. O valor do token não vai
 PHP_CLI_SERVER_WORKERS=8 php artisan serve --no-reload
 ```
 
-Medido com 8 sondas de 100 ms ao mesmo tempo: 226 ms com a variável, 962 ms sem ela (`scripts/prova-serve-laravel.sh`, que roda o mesmo comando de servidor pelo Testbench). Sem `--no-reload`, versões do Laravel anteriores à 13.49 podem ignorar a variável. O próprio ataque mede isso antes de começar e avisa se o app atende um por vez.
+Medido com 8 sondas de 100 ms ao mesmo tempo: 226 ms com a variável, 962 ms sem ela (`scripts/prova-serve-laravel.sh`, que roda o mesmo comando de servidor pelo Testbench). Mantenha o `--no-reload`: há versões do Laravel que ignoram a variável sem ele. O próprio ataque mede isso antes de começar e avisa se o app atende um por vez.
 
 ## 6. Repetir com a mesma semente
 

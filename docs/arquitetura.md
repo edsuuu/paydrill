@@ -58,16 +58,20 @@ src/
     AttackPlan.ts  AttackRunner.ts  AttackOracle.ts  AttackConfig.ts
   client/                  biblioteca TypeScript
     PaydrillClient.ts  Webhook.ts  SimControl.ts  Probe.ts  index.ts
+    resources/             um arquivo por grupo de rota (ChargesResource.ts, RefundsResource.ts...)
+    Transport.ts           fetch, chave, idempotência e erro, para o cliente e o SimControl
+    SignedRequest.ts       conferência de assinatura, para o aviso e a sonda
+    ApiError.ts  SignatureError.ts
 ui/                        tela estática servida em / (index.html, css/, js/, fonts/, icons/)
 design/design-system.html  tokens e componentes vivos
-php/src/                   biblioteca PHP (paydrill\) e php/src/Laravel/
+php/src/                   biblioteca PHP (Paydrill\), com as mesmas peças, e php/src/Laravel/
 php/tests/
 examples/loja-ts/  examples/loja-php/
 fixtures/                  vetores de assinatura e de copia e cola
 test/  test-e2e/  scripts/  site/  docs/
 ```
 
-`package.json` e `composer.json` ficam os dois na raiz: o pacote npm expõe `paydrill` (biblioteca) e `paydrill/server` (simulador no processo), e o Composer carrega `paydrill\` de `php/src`. Assim um repositório só serve às duas instalações.
+`package.json` e `composer.json` ficam os dois na raiz: o pacote npm expõe `paydrill` (biblioteca) e `paydrill/server` (simulador no processo), e o Composer carrega `Paydrill\` de `php/src`. Assim um repositório só serve às duas instalações.
 
 Código em inglês; tela, mensagens e documentos em português. TypeScript em classes, uma por arquivo.
 
@@ -392,16 +396,16 @@ Limites: `parallel` até 64 (o macOS recusa conexões acima de 128 na fila de es
 
 Mesmos nomes nas duas, para a documentação servir às duas.
 
-| TypeScript (`paydrill`) | PHP (`paydrill\`) |
+| TypeScript (`paydrill`) | PHP (`Paydrill\`) |
 |---|---|
-| `new PaydrillClient({baseUrl, apiKey})` com `charges`, `refunds`, `subscriptions`, `disputes`, `events`, `webhookEndpoints`, `tokens` | `new Client($baseUrl, $apiKey)` com os mesmos grupos |
+| `new PaydrillClient({baseUrl, apiKey})` com `charges`, `refunds`, `subscriptions`, `disputes`, `events`, `webhookEndpoints`, `tokens` | `new Client($baseUrl, $apiKey)` com os mesmos grupos, como métodos: `$client->charges()->create(...)` |
 | `Webhook.verify({rawBody, headers, secret, toleranceSeconds?, now?})` → evento ou `SignatureError` | `Webhook::verify($rawBody, $headers, $secret, $tolerance, $now)` → `Event` ou `SignatureException` |
 | `Probe.handler({secret, lookup})` e `Probe.respond({target, headers, secret}, lookup)`: respondem `401` sem assinatura válida | `Probe::respond($target, $headers, $secret, $lookup)` igual |
 | `new SimControl(baseUrl)`: `advance`, `setProfile`, `pay`, `review`, `openDispute`, `resolveDispute`, `state`, `reset` | `SimControl` igual |
 | `Simulator.start(opções)` em `paydrill/server` | não há: o teste PHP sobe o processo |
-| | Laravel: `PaydrillServiceProvider` (descoberto), `config/paydrill.php` lendo `.env`, middleware `VerifyWebhook`, facade `paydrill`; `paydrill::probe($request, $lookup)` usa o segredo da configuração e responde `404` quando o ambiente é `production` |
+| | Laravel: `PaydrillServiceProvider` (descoberto), `config/paydrill.php` lendo `.env`, middleware `VerifyWebhook`, facade `Paydrill`; `Paydrill::probe($request, $lookup)` usa o segredo da configuração e responde `404` quando o ambiente é `production` |
 
-O cliente PHP usa `ext-curl` direto, sem dependência, para servir fora do Laravel. Todo método de escrita aceita a chave de idempotência. Erro da API vira `ApiError` / `ApiException` com `code`, `status` e `currentStatus`.
+O cliente PHP usa `ext-curl` direto, sem dependência, para servir fora do Laravel. Todo método de escrita aceita a chave de idempotência. Erro da API vira `ApiError` / `ApiException` com `code` (`errorCode` no PHP, onde `code` já é da exceção), `status`, `param` e `currentStatus`; sem resposta do simulador, `status` 0 e `connection_failed`.
 
 Exemplos, com o mesmo contrato de ataque:
 
