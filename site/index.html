@@ -41,7 +41,7 @@
     <p>loja-ts, pedido-1, semente 42</p>
   </div>
   <div class="how">
-    <p>O paydrill é um provedor de pagamentos de mentira que roda no seu computador. Ele cobra Pix e cartão de teste, embaralha os avisos de propósito e confere se o seu sistema cobrou uma vez só.</p>
+    <p>O paydrill é um provedor de pagamentos de mentira que roda no seu computador. Ele embaralha os avisos de propósito e confere se o seu sistema cobrou uma vez só.</p>
     <p class="caption">o que a loja fez</p>
   </div>
   <!-- fita:capa -->
@@ -91,7 +91,7 @@
     <p>Em ordem, cada aviso chega uma vez e a loja credita uma vez. É o caso fácil.</p>
   </div>
   <div class="how">
-    <pre tabindex="0" aria-label="Exemplo em TypeScript"><code>const charge = await client.charges.create(
+    <pre tabindex="0" role="group" aria-label="Exemplo em TypeScript"><code>const charge = await client.charges.create(
   { method: 'pix',
     amount: 4990,
     reference: 'pedido-1' },
@@ -152,7 +152,7 @@
   </div>
   <div class="how">
     <p>Marque o aviso e credite na mesma transação. A chave única recusa a segunda cópia.</p>
-    <pre tabindex="0" aria-label="Exemplo em Laravel"><code>DB::transaction(function () use ($event) {
+    <pre tabindex="0" role="group" aria-label="Exemplo em Laravel"><code>DB::transaction(function () use ($event) {
   $isNew = DB::table('processed_events')
     ->insertOrIgnore(['id' => $event->id]);
 
@@ -294,7 +294,7 @@
 </div>
 <!-- /fita:ataque-limpo -->
   <div class="how">
-    <pre tabindex="0" aria-label="Comando do ataque"><code>node bin/paydrill.js attack \
+    <pre tabindex="0" role="group" aria-label="Comando do ataque"><code>node bin/paydrill.js attack \
   --config paydrill.attack.json</code></pre>
     <p>Na fita, a mesma loja duas vezes: primeiro com um defeito ligado, depois com ele corrigido.</p>
     <dl>
@@ -318,7 +318,7 @@
   </figure>
   <div class="how">
     <p>Um Pix vence em 30 minutos e uma contestação abre em 7 dias. Avance o relógio e tudo o que vencia no caminho acontece, na ordem do horário.</p>
-    <pre tabindex="0" aria-label="Exemplo de relógio em TypeScript"><code>await control.advance('30m');
+    <pre tabindex="0" role="group" aria-label="Exemplo de relógio em TypeScript"><code>await control.advance('30m');
 await control.advance('7d');</code></pre>
     <p>A mesma semente repete a sessão inteira, com os mesmos números de pedido e de aviso.</p>
   </div>
@@ -379,7 +379,7 @@ await control.advance('7d');</code></pre>
     </ul>
   </div>
   <div class="how">
-    <pre tabindex="0" aria-label="Comandos para instalar"><code>git clone https://github.com/edsuuu/paydrill
+    <pre tabindex="0" role="group" aria-label="Comandos para instalar"><code>git clone https://github.com/edsuuu/paydrill
 cd paydrill
 npm ci
 node bin/paydrill.js \

@@ -26,7 +26,7 @@ for (const width of WIDTHS) {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     const { bottom, hidden } = await page.evaluate(() => ({
-      bottom: document.querySelectorAll('.cover .entry')[1]?.getBoundingClientRect().bottom ?? Infinity,
+      bottom: document.querySelector('.cover .entry')?.getBoundingClientRect().bottom ?? Infinity,
       hidden: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     }));
     expect(bottom).toBeLessThanOrEqual(heightFor(width));
